@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tài khoản – MINDCARE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Be Vietnam Pro"', "sans-serif"],
+            },
+            colors: {
+              sage: {
+                50: "#f5f7f5",
+                100: "#e5ece7",
+                200: "#c7d8cd",
+                500: "#4e7c61",
+                600: "#396049",
+                700: "#294836",
+                800: "#1e3628",
+                900: "#14251b",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-[#fcfdfb] dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between"
+  >
+    <!-- ===================================================================== -->
+    <!-- HEADER 2 TẦNG ĐỒNG BỘ HOÀN TOÀN VỚI TRANG CHỦ (INDEX.HTML)            -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-zinc-950 shadow-2xs">
+      <div class="border-b border-slate-200/80 dark:border-zinc-800">
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4"
+        >
+          <a
+            href="index.html"
+            class="flex items-center gap-3 text-left shrink-0"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-sage-800 text-white flex items-center justify-center text-xl"
+            >
+              🌿
+            </div>
+            <div>
+              <span
+                class="font-extrabold text-lg tracking-tight text-sage-900 dark:text-white block leading-none"
+                >MINDCARE</span
+              >
+              <span class="text-[11px] text-slate-500 hidden sm:block mt-0.5"
+                >Đọc, Viết & Sống chậm mỗi ngày</span
+              >
+            </div>
+          </a>
+
+          <div class="relative flex-1 max-w-xl">
+            <form onsubmit="handleSearch(event)" class="flex items-center">
+              <input
+                id="global-search"
+                type="text"
+                placeholder="Tìm truyện hay, bài báo đời sống, mẹo ngủ ngon, thói quen..."
+                class="w-full pl-4 pr-20 py-2.5 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+              />
+              <button
+                type="submit"
+                class="absolute right-1.5 bg-sage-800 hover:bg-sage-900 text-white px-4 py-1.5 rounded-full text-xs font-bold"
+              >
+                Tìm
+              </button>
+            </form>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <a
+              href="account.html"
+              id="ui-account-btn"
+              class="px-4 py-2 rounded-full bg-sage-800 hover:bg-sage-900 text-white text-xs font-bold transition flex items-center gap-1.5"
+            >
+              <span>👤</span><span>Tài khoản</span>
+            </a>
+            <button
+              onclick="toggleDarkMode()"
+              title="Đổi giao diện Sáng/Tối"
+              class="w-9 h-9 rounded-full border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-xs hover:bg-slate-100"
+            >
+              🌓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav
+        class="bg-[#f5f8f6] dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800"
+      >
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-2 overflow-x-auto text-xs sm:text-[13px] font-semibold"
+        >
+          <a
+            href="index.html"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Trang chủ</a
+          >
+          <a
+            href="index.html#about"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Giới thiệu</a
+          >
+          <a
+            href="index.html#stories"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Truyện - Báo</a
+          >
+          <a
+            href="index.html#today"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Hôm nay đọc gì?</a
+          >
+          <a
+            href="index.html#journal"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Nhật ký mỗi ngày</a
+          >
+          <a
+            href="index.html#habits"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Thói quen nhỏ</a
+          >
+          <a
+            href="index.html#relax"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Không gian thư giãn</a
+          >
+          <a
+            href="index.html#community"
+            class="py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+            >Cộng đồng tử tế</a
+          >
+        </div>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KHU VỰC ĐĂNG NHẬP / ĐĂNG KÝ GỌN GÀNG Ở GIỮA TRANG                     -->
+    <!-- ===================================================================== -->
+    <main
+      class="flex-1 flex items-center justify-center px-4 py-14 bg-gradient-to-b from-[#f1f6f3] to-[#fcfdfb] dark:from-zinc-900 dark:to-zinc-950"
+    >
+      <div
+        class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-[28px] p-8 sm:p-10 shadow-lg border border-slate-200/70 dark:border-zinc-800 space-y-6"
+      >
+        <div class="text-center space-y-1.5">
+          <div
+            class="w-12 h-12 rounded-2xl bg-sage-800 text-white flex items-center justify-center text-2xl mx-auto mb-2"
+          >
+            🌿
+          </div>
+          <h1
+            id="auth-heading"
+            class="text-2xl font-extrabold text-slate-900 dark:text-white"
+          >
+            Đăng nhập Tài khoản
+          </h1>
+          <p id="auth-subtext" class="text-xs text-slate-500">
+            Chào mừng bạn quay trở lại không gian bình yên của mình
+          </p>
+        </div>
+
+        <!-- Thanh chuyển đổi Đăng nhập / Đăng ký -->
+        <div
+          class="flex gap-1.5 p-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-xs font-bold"
+        >
+          <button
+            type="button"
+            id="tab-login-btn"
+            onclick="switchAuthTab('login')"
+            class="flex-1 py-2.5 rounded-full bg-sage-800 text-white transition"
+          >
+            Đăng nhập
+          </button>
+          <button
+            type="button"
+            id="tab-register-btn"
+            onclick="switchAuthTab('register')"
+            class="flex-1 py-2.5 rounded-full text-slate-600 dark:text-slate-300 transition"
+          >
+            Đăng ký
+          </button>
+        </div>
+
+        <!-- Thanh thông báo khi đã đăng nhập -->
+        <div
+          id="logged-in-banner"
+          class="hidden p-3.5 rounded-2xl bg-sage-50 dark:bg-zinc-800 flex items-center justify-between gap-3 text-xs"
+        >
+          <div>
+            <span class="text-slate-500 block">Đang đăng nhập:</span>
+            <strong
+              id="logged-in-email"
+              class="text-sage-900 dark:text-white"
+            ></strong>
+          </div>
+          <button
+            type="button"
+            onclick="logoutAccount()"
+            class="px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-700 text-rose-600 font-bold hover:bg-rose-50 shrink-0"
+          >
+            Đăng xuất
+          </button>
+        </div>
+
+        <!-- Form Đăng nhập / Đăng ký -->
+        <form
+          id="auth-form"
+          onsubmit="handleAuthSubmit(event)"
+          class="space-y-4 text-sm"
+        >
+          <div id="reg-nick-wrap" class="hidden space-y-1.5">
+            <label
+              class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+              >Tên hiển thị</label
+            >
+            <input
+              id="auth-nick"
+              type="text"
+              placeholder="Nhập tên của bạn..."
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-sage-600"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label
+              class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+              >Email</label
+            >
+            <input
+              id="auth-email"
+              type="email"
+              placeholder="nhapemail@example.com"
+              required
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-sage-600"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label
+                class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+                >Mật khẩu</label
+              >
+              <button
+                type="button"
+                onclick="toggleShowPassword()"
+                id="toggle-pw-btn"
+                class="text-[11px] font-semibold text-sage-700 hover:underline"
+              >
+                Hiện mật khẩu
+              </button>
+            </div>
+            <input
+              id="auth-pass"
+              type="password"
+              minlength="6"
+              placeholder="Tối thiểu 6 ký tự"
+              required
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-sage-600"
+            />
+          </div>
+
+          <div id="reg-confirm-wrap" class="hidden space-y-1.5">
+            <label
+              class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+              >Nhập lại mật khẩu</label
+            >
+            <input
+              id="auth-pass-confirm"
+              type="password"
+              placeholder="Xác nhận mật khẩu"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-sage-600"
+            />
+          </div>
+
+          <p
+            id="auth-status-msg"
+            class="text-xs font-semibold text-center min-h-[18px]"
+          ></p>
+
+          <button
+            type="submit"
+            id="auth-submit-btn"
+            class="w-full bg-sage-800 hover:bg-sage-900 text-white py-3.5 rounded-full font-bold transition shadow-sm"
+          >
+            Đăng nhập
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER 5 CỘT ĐỒNG BỘ HOÀN TOÀN VỚI TRANG CHỦ (INDEX.HTML)             -->
+    <!-- ===================================================================== -->
+    <footer
+      class="bg-slate-900 text-slate-300 pt-16 pb-10 px-4 sm:px-8 border-t border-slate-800"
+    >
+      <div
+        class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-slate-800 text-xs"
+      >
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center text-lg"
+              >🌿</span
+            >
+            <span class="font-extrabold text-white text-base">MINDCARE</span>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Không gian đọc, viết và sống chậm mỗi ngày — nơi lắng nghe câu
+            chuyện của bạn bằng sự thấu cảm và dịu dàng.
+          </p>
+          <p class="text-[11px] text-slate-500">
+            Bảo mật riêng tư • Không phán xét • Đồng hành 24/7.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Truyện - Báo
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <a href="index.html#stories" class="hover:text-white"
+                >Tản văn & Truyện ngắn A4</a
+              >
+            </li>
+            <li>
+              <a href="index.html#today" class="hover:text-white"
+                >Hôm nay đọc gì?</a
+              >
+            </li>
+            <li>
+              <a href="index.html#today" class="hover:text-white"
+                >Khám phá thói quen tuần</a
+              >
+            </li>
+            <li>
+              <a href="index.html" class="hover:text-white"
+                >Tâm sự cùng bạn đồng hành</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Nhật ký & Thói quen
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <a href="index.html#journal" class="hover:text-white"
+                >Nhật ký mỗi ngày</a
+              >
+            </li>
+            <li>
+              <a href="index.html#journal" class="hover:text-white"
+                >Theo dõi giấc ngủ</a
+              >
+            </li>
+            <li>
+              <a href="index.html#habits" class="hover:text-white"
+                >Thói quen nhỏ & Lọ biết ơn</a
+              >
+            </li>
+            <li>
+              <a href="index.html#relax" class="hover:text-white"
+                >Không gian thư giãn</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Tài khoản
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <a href="index.html#about" class="hover:text-white"
+                >Về MINDCARE</a
+              >
+            </li>
+            <li>
+              <a href="account.html" class="hover:text-white"
+                >Đăng nhập / Đăng ký</a
+              >
+            </li>
+            <li>
+              <a href="index.html#community" class="hover:text-white"
+                >Cộng đồng tử tế</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-amber-400 uppercase tracking-wider">
+            Điểm tựa lắng nghe
+          </h4>
+          <p class="text-white font-bold">📞 Tổng đài Quốc gia: 111</p>
+          <p class="text-white font-bold">
+            📞 Đường dây Ngày Mai: 096 306 1414
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Luôn có người sẵn sàng lắng nghe miễn phí, bảo mật bất cứ khi nào
+            bạn cần.
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-slate-500"
+      >
+        <p>© 2026 MINDCARE. Không gian Đọc, Viết & Chăm sóc Cảm xúc.</p>
+        <p>Dịu dàng với chính mình mỗi ngày 🌿</p>
+      </div>
+    </footer>
+
+    <script>
+      let token = localStorage.getItem("mc_token");
+      let authMode = "login";
+
+      async function api(url, method = "GET", body = null) {
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : null,
+        });
+        const data = await res.json();
+        if (!res.ok)
+          throw new Error(data.error || "Có lỗi xảy ra, vui lòng thử lại");
+        return data;
+      }
+
+      function toggleDarkMode() {
+        const dark = document.documentElement.classList.toggle("dark");
+        api("/api/user/preferences", "PATCH", { dark_mode: dark }).catch(
+          () => {},
+        );
+      }
+
+      function handleSearch(e) {
+        e.preventDefault();
+        const q = document.getElementById("global-search").value.trim();
+        if (q)
+          window.location.href = `index.html?q=${encodeURIComponent(q)}#stories`;
+      }
+
+      function toggleShowPassword() {
+        const pw = document.getElementById("auth-pass");
+        const pw2 = document.getElementById("auth-pass-confirm");
+        const btn = document.getElementById("toggle-pw-btn");
+        const isHidden = pw.type === "password";
+        pw.type = isHidden ? "text" : "password";
+        if (pw2) pw2.type = isHidden ? "text" : "password";
+        btn.innerText = isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+      }
+
+      function switchAuthTab(mode) {
+        authMode = mode;
+        const isReg = mode === "register";
+        document
+          .getElementById("reg-nick-wrap")
+          .classList.toggle("hidden", !isReg);
+        document
+          .getElementById("reg-confirm-wrap")
+          .classList.toggle("hidden", !isReg);
+        document.getElementById("tab-login-btn").className = !isReg
+          ? "flex-1 py-2.5 rounded-full bg-sage-800 text-white transition"
+          : "flex-1 py-2.5 rounded-full text-slate-600 dark:text-slate-300 transition";
+        document.getElementById("tab-register-btn").className = isReg
+          ? "flex-1 py-2.5 rounded-full bg-sage-800 text-white transition"
+          : "flex-1 py-2.5 rounded-full text-slate-600 dark:text-slate-300 transition";
+        document.getElementById("auth-heading").innerText = isReg
+          ? "Tạo Tài khoản Mới"
+          : "Đăng nhập Tài khoản";
+        document.getElementById("auth-subtext").innerText = isReg
+          ? "Lưu giữ trang nhật ký và hành trình sống chậm của riêng bạn"
+          : "Chào mừng bạn quay trở lại không gian bình yên của mình";
+        document.getElementById("auth-submit-btn").innerText = isReg
+          ? "Đăng ký"
+          : "Đăng nhập";
+        document.getElementById("auth-status-msg").innerText = "";
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        const statusEl = document.getElementById("auth-status-msg");
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-pass").value;
+        const nickname = document.getElementById("auth-nick").value.trim();
+
+        if (authMode === "register") {
+          const confirmPw = document.getElementById("auth-pass-confirm").value;
+          if (password !== confirmPw) {
+            statusEl.className =
+              "text-xs font-semibold text-center text-rose-600";
+            statusEl.innerText = "Mật khẩu xác nhận chưa trùng khớp.";
+            return;
+          }
+        }
+
+        statusEl.className = "text-xs font-semibold text-center text-sage-700";
+        statusEl.innerText = "Đang xử lý...";
+
+        try {
+          const res = await api(`/api/auth/${authMode}`, "POST", {
+            nickname,
+            email,
+            password,
+          });
+          token = res.token;
+          localStorage.setItem("mc_token", token);
+          statusEl.className =
+            "text-xs font-semibold text-center text-emerald-700";
+          statusEl.innerText =
+            authMode === "register"
+              ? "✅ Đăng ký thành công! Đang chuyển về trang chủ..."
+              : "✅ Đăng nhập thành công! Đang chuyển về trang chủ...";
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 900);
+        } catch (err) {
+          statusEl.className =
+            "text-xs font-semibold text-center text-rose-600";
+          statusEl.innerText = err.message;
+        }
+      }
+
+      async function checkCurrentSession() {
+        if (!token) return;
+        try {
+          const user = await api("/api/user/me");
+          if (user.dark_mode) document.documentElement.classList.add("dark");
+          if (user.email) {
+            document.getElementById("ui-account-btn").innerHTML =
+              `<span>👤</span><span>${user.nickname}</span>`;
+            document.getElementById("logged-in-email").innerText =
+              `${user.nickname} (${user.email})`;
+            document
+              .getElementById("logged-in-banner")
+              .classList.remove("hidden");
+          }
+        } catch (_) {}
+      }
+
+      async function logoutAccount() {
+        localStorage.removeItem("mc_token");
+        token = null;
+        try {
+          const auth = await api("/api/auth/anonymous", "POST");
+          token = auth.token;
+          localStorage.setItem("mc_token", token);
+        } catch (_) {}
+        document.getElementById("logged-in-banner").classList.add("hidden");
+        document.getElementById("ui-account-btn").innerHTML =
+          `<span>👤</span><span>Tài khoản</span>`;
+        const statusEl = document.getElementById("auth-status-msg");
+        statusEl.className = "text-xs font-semibold text-center text-sage-700";
+        statusEl.innerText = "Đã đăng xuất khỏi tài khoản.";
+      }
+
+      checkCurrentSession();
+    </script>
+  </body>
+</html>

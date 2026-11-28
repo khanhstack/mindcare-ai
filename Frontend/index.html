@@ -1,0 +1,3683 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MINDCARE – Không gian Đọc, Viết & Sống chậm mỗi ngày</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Be Vietnam Pro"', "sans-serif"],
+              serif: ['"Lora"', "serif"],
+            },
+            colors: {
+              sage: {
+                50: "#f5f7f5",
+                100: "#e5ece7",
+                200: "#c7d8cd",
+                500: "#4e7c61",
+                600: "#396049",
+                700: "#294836",
+                800: "#1e3628",
+                900: "#14251b",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+      .story-prose {
+        font-family: "Lora", serif;
+      }
+      .page-view {
+        display: none;
+      }
+      .page-view.active {
+        display: block;
+        animation: pageFade 0.25s ease;
+      }
+      @keyframes pageFade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .breath-circle {
+        transition: transform 4s ease-in-out;
+      }
+      @keyframes burnFade {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.94) translateY(-14px);
+          filter: blur(6px);
+        }
+      }
+      .burning {
+        animation: burnFade 0.8s ease forwards;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-[#fcfdfb] dark:bg-zinc-950 text-slate-800 dark:text-slate-100 antialiased"
+  >
+    <!-- ===================================================================== -->
+    <!-- CHATBOT AI NỔI GÓC DƯỚI PHẢI                                          -->
+    <!-- ===================================================================== -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+      <div
+        id="ai-chat-widget"
+        class="hidden w-[360px] sm:w-[420px] h-[530px] bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-700 flex flex-col overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 bg-sage-800 text-white flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"
+            ></span>
+            <div>
+              <h3 class="font-bold text-sm">Bạn Đồng Hành MINDCARE</h3>
+              <p class="text-[11px] text-sage-200">
+                Lắng nghe & trò chuyện tự nhiên cùng bạn
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              onclick="clearChat()"
+              title="Cuộc trò chuyện mới"
+              class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg"
+            >
+              ↻
+            </button>
+            <button
+              onclick="toggleChatWidget()"
+              class="text-white/80 hover:text-white text-lg leading-none px-1.5"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="crisis-banner"
+          class="hidden bg-amber-600 text-white px-4 py-2 text-[11px] flex justify-between items-center"
+        >
+          <span
+            >💛 Nếu cần một người lắng nghe trực tiếp lúc này, luôn có tổng đài
+            miễn phí <strong>111</strong> bên bạn.</span
+          >
+          <button
+            onclick="openModal('help-modal')"
+            class="underline font-bold shrink-0 ml-2"
+          >
+            Xem
+          </button>
+        </div>
+
+        <div
+          id="chat-messages"
+          class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm bg-slate-50/60 dark:bg-zinc-950/60"
+        ></div>
+
+        <form
+          onsubmit="sendChat(event)"
+          class="p-3 bg-white dark:bg-zinc-900 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-2"
+        >
+          <button
+            type="button"
+            onclick="startVoice('chat-input', this)"
+            class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 flex items-center justify-center shrink-0"
+          >
+            🎙️
+          </button>
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Nhắn gì cho mình cũng được..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+            required
+          />
+          <button
+            type="submit"
+            id="chat-send-btn"
+            class="bg-sage-800 hover:bg-sage-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold shrink-0"
+          >
+            Gửi
+          </button>
+        </form>
+      </div>
+
+      <button
+        onclick="toggleChatWidget()"
+        class="bg-sage-800 hover:bg-sage-900 text-white px-5 py-3.5 rounded-full shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition"
+      >
+        <span>💬</span><span>Tâm sự cùng mình</span>
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER TẦNG 1 + TẦNG 2                                                -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-zinc-950 shadow-2xs">
+      <div class="border-b border-slate-200/80 dark:border-zinc-800">
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4"
+        >
+          <button
+            onclick="navigate('home')"
+            class="flex items-center gap-3 text-left shrink-0"
+          >
+            <div
+              id="ui-avatar"
+              class="w-10 h-10 rounded-xl bg-sage-800 text-white flex items-center justify-center text-xl"
+            >
+              🌿
+            </div>
+            <div>
+              <span
+                class="font-extrabold text-lg tracking-tight text-sage-900 dark:text-white block leading-none"
+                >MINDCARE</span
+              >
+              <span class="text-[11px] text-slate-500 hidden sm:block mt-0.5"
+                >Đọc, Viết & Sống chậm mỗi ngày</span
+              >
+            </div>
+          </button>
+
+          <div class="relative flex-1 max-w-xl">
+            <form onsubmit="handleSearch(event)" class="flex items-center">
+              <input
+                id="global-search"
+                type="text"
+                oninput="liveSearch(this.value)"
+                placeholder="Tìm truyện hay, bài báo đời sống, mẹo ngủ ngon, thói quen..."
+                class="w-full pl-4 pr-20 py-2.5 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+              />
+              <button
+                type="submit"
+                class="absolute right-1.5 bg-sage-800 hover:bg-sage-900 text-white px-4 py-1.5 rounded-full text-xs font-bold"
+              >
+                Tìm
+              </button>
+            </form>
+            <div
+              id="search-dropdown"
+              class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-200 dark:border-zinc-700 overflow-hidden z-50 text-xs"
+            ></div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span
+              id="ui-streak"
+              class="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold"
+              >✨ 1 ngày</span
+            >
+            <a
+              href="account.html"
+              id="ui-account-btn"
+              class="px-4 py-2 rounded-full bg-sage-800 hover:bg-sage-900 text-white text-xs font-bold transition flex items-center gap-1.5"
+            >
+              <span>👤</span><span>Tài khoản</span>
+            </a>
+            <button
+              onclick="toggleDarkMode()"
+              title="Đổi giao diện Sáng/Tối"
+              class="w-9 h-9 rounded-full border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-xs hover:bg-slate-100"
+            >
+              🌓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav
+        class="bg-[#f5f8f6] dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800"
+      >
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-2 overflow-x-auto text-xs sm:text-[13px] font-semibold"
+        >
+          <button
+            onclick="navigate('home')"
+            data-nav="home"
+            class="nav-link py-3 px-3 border-b-2 border-sage-800 text-sage-900 dark:text-white whitespace-nowrap transition"
+          >
+            Trang chủ
+          </button>
+          <button
+            onclick="navigate('about')"
+            data-nav="about"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Giới thiệu
+          </button>
+          <button
+            onclick="navigate('stories')"
+            data-nav="stories"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Truyện - Báo
+          </button>
+          <button
+            onclick="navigate('today')"
+            data-nav="today"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Hôm nay đọc gì?
+          </button>
+          <button
+            onclick="navigate('journal')"
+            data-nav="journal"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Nhật ký mỗi ngày
+          </button>
+          <button
+            onclick="navigate('habits')"
+            data-nav="habits"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Thói quen nhỏ
+          </button>
+          <button
+            onclick="navigate('relax')"
+            data-nav="relax"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Không gian thư giãn
+          </button>
+          <button
+            onclick="navigate('community')"
+            data-nav="community"
+            class="nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition"
+          >
+            Cộng đồng tử tế
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 1: TRANG CHỦ PHONG PHÚ 8 PHÂN KHU TẠP CHÍ                       -->
+    <!-- ===================================================================== -->
+    <main id="page-home" class="page-view active">
+      <section
+        class="relative overflow-hidden bg-gradient-to-br from-[#e7efe9] via-[#f4f8f5] to-[#fcfdfb] dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 py-16 sm:py-24 px-4 sm:px-8 border-b border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <span
+              class="inline-block text-xs font-bold uppercase tracking-[0.22em] text-sage-700 dark:text-sage-400"
+            >
+              Chốn nhỏ bình yên giữa nhịp sống vội vã
+            </span>
+            <h1
+              class="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.15]"
+            >
+              Chậm lại một nhịp để
+              <span class="text-sage-700 dark:text-sage-400"
+                >đọc một trang hay</span
+              >
+              và lắng nghe chính mình.
+            </h1>
+            <p
+              class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl"
+            >
+              Nơi lưu giữ những câu chuyện đời thường ấm áp, trang nhật ký mỗi
+              ngày, những thói quen nhỏ dễ thương và một người bạn luôn sẵn sàng
+              trò chuyện cùng bạn.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                onclick="navigate('stories')"
+                class="bg-sage-800 hover:bg-sage-900 text-white px-8 py-4 rounded-full text-sm font-bold shadow-md transition"
+              >
+                📖 Khám phá Truyện - Báo
+              </button>
+              <button
+                onclick="navigate('journal')"
+                class="bg-white dark:bg-zinc-900 hover:bg-sage-50 text-slate-800 dark:text-white px-8 py-4 rounded-full text-sm font-bold shadow-xs border border-slate-200/80 dark:border-zinc-800 transition"
+              >
+                ✍️ Viết nhật ký hôm nay
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg">
+              <div>
+                <strong
+                  class="text-xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >6+ Tản văn</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Chuẩn 1 trang A4 có ảnh</span
+                >
+              </div>
+              <div>
+                <strong
+                  class="text-xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >Sổ tay 24/7</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Nhật ký & giấc ngủ riêng tư</span
+                >
+              </div>
+              <div>
+                <strong
+                  class="text-xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >Góc Thư giãn</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Âm thanh mưa & nhịp thở</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div
+              class="relative rounded-[32px] overflow-hidden shadow-xl border-4 border-white dark:border-zinc-800"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80"
+                alt="Đọc sách bên tách trà ấm"
+                class="w-full h-80 sm:h-[420px] object-cover"
+              />
+              <div
+                class="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs p-4 rounded-2xl shadow-md"
+              >
+                <span class="text-[11px] font-bold text-sage-700 uppercase"
+                  >Gợi ý mở trang hôm nay</span
+                >
+                <p
+                  class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5"
+                >
+                  "Dành 10 phút rời màn hình, pha một ấm trà và đọc một câu
+                  chuyện nhỏ."
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span
+              id="smart-read-tag"
+              class="text-xs font-bold uppercase tracking-widest text-sage-700"
+              >Gợi ý đọc nhẹ nhàng dành riêng cho bạn</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">
+              📰 Truyện - Báo & Tản văn Nổi bật
+            </h2>
+          </div>
+          <button
+            onclick="navigate('stories')"
+            class="text-xs font-bold text-sage-800 hover:underline"
+          >
+            Xem toàn bộ 6+ bài viết & Sáng tác bài mới →
+          </button>
+        </div>
+        <div id="home-stories-grid" class="grid md:grid-cols-3 gap-7"></div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-8 pb-14">
+        <div
+          class="bg-[#fdf8ee] dark:bg-zinc-900 rounded-[32px] p-8 sm:p-10 border border-amber-200/60 dark:border-zinc-800 flex flex-col md:flex-row items-center justify-between gap-6"
+        >
+          <div class="space-y-2.5 max-w-3xl">
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400"
+              >✨ Lời nhắn dịu dàng dành cho hôm nay</span
+            >
+            <blockquote
+              id="daily-reflection-quote"
+              class="story-prose text-xl sm:text-2xl italic text-slate-800 dark:text-slate-100 leading-relaxed"
+            >
+              "Không phải ngày nào cũng cần rực rỡ. Có những ngày chỉ cần bạn ăn
+              đủ bữa, ngủ một giấc tròn và không tự trách mình — thế đã là rất
+              giỏi rồi."
+            </blockquote>
+            <p
+              id="daily-reflection-author"
+              class="text-xs font-semibold text-slate-500"
+            >
+              — Góc Sống Chậm MINDCARE
+            </p>
+          </div>
+          <button
+            onclick="nextDailyQuote()"
+            class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-3 rounded-full text-xs font-bold shrink-0 transition"
+          >
+            🔄 Đổi câu nhắn khác
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="bg-[#f3f6f4] dark:bg-zinc-900/60 py-14 px-4 sm:px-8 border-y border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8">
+          <div
+            class="lg:col-span-7 bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-4"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-xs font-bold text-sage-700"
+                  >Sổ tay mở nhanh</span
+                >
+                <h3 class="text-xl font-extrabold">
+                  ✍️ Hôm nay của bạn trôi qua thế nào?
+                </h3>
+              </div>
+              <button
+                onclick="navigate('journal')"
+                class="text-xs font-bold text-sage-800 hover:underline"
+              >
+                Mở trang Nhật ký →
+              </button>
+            </div>
+            <p class="text-xs text-slate-500">
+              Viết vài dòng ngắn gọn thôi cũng đủ giúp đầu óc nhẹ nhõm hơn sau
+              một ngày dài.
+            </p>
+            <textarea
+              id="quick-journal-text"
+              rows="3"
+              placeholder="Kể lại một chuyện nhỏ hôm nay bạn gặp, một món ngon bạn ăn hoặc điều gì đó làm bạn suy nghĩ..."
+              class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+            ></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span
+                id="quick-journal-msg"
+                class="text-xs text-emerald-700 font-semibold"
+              ></span>
+              <button
+                onclick="saveQuickJournal()"
+                class="bg-sage-800 hover:bg-sage-900 text-white px-6 py-2.5 rounded-full text-xs font-bold"
+              >
+                Lưu vào nhật ký
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="lg:col-span-5 bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-4 flex flex-col justify-between"
+          >
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <div>
+                  <span class="text-xs font-bold text-amber-700"
+                    >Nhịp sống tích cực</span
+                  >
+                  <h3 class="text-xl font-extrabold">
+                    🌱 Thói quen nhỏ hôm nay
+                  </h3>
+                </div>
+                <button
+                  onclick="navigate('habits')"
+                  class="text-xs font-bold text-sage-800 hover:underline"
+                >
+                  Quản lý tất cả →
+                </button>
+              </div>
+              <div id="home-habit-preview" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div
+              class="p-4 rounded-2xl bg-amber-50/80 dark:bg-zinc-800 text-xs space-y-1.5"
+            >
+              <span class="font-bold text-amber-800 dark:text-amber-300"
+                >💌 Lời nhắn tử tế ngẫu nhiên:</span
+              >
+              <p
+                id="home-kindness-quote"
+                class="italic text-slate-700 dark:text-slate-200"
+              >
+                "Bạn không cần phải chạy thật nhanh, chỉ cần bước đều và dịu
+                dàng với chính mình."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-sage-700"
+              >Khám phá theo nhịp cảm xúc</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">
+              📚 Hôm nay đọc gì?
+            </h2>
+          </div>
+          <button
+            onclick="navigate('today')"
+            class="text-xs font-bold text-sage-800 hover:underline"
+          >
+            Mở góc khám phá & trắc nghiệm thói quen →
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            onclick="openStory('midnight-train-a4')"
+            class="cursor-pointer bg-[#f1f5f9] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-3"
+          >
+            <span class="text-2xl">🌙</span>
+            <h3 class="font-extrabold text-base">Chuyện đọc trước giờ ngủ</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Những trang văn êm dịu giúp đầu óc thả lỏng và dễ dàng chìm vào
+              giấc ngủ sâu.
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block"
+              >Đọc ngay →</span
+            >
+          </div>
+
+          <div
+            onclick="openStory('cup-of-tea-a4')"
+            class="cursor-pointer bg-[#fdf8ee] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-3"
+          >
+            <span class="text-2xl">🍵</span>
+            <h3 class="font-extrabold text-base">Góc giải tỏa áp lực</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Nghệ thuật đặt chiếc cốc trên tay xuống đúng lúc để không mang nỗi
+              lo về nhà.
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block"
+              >Đọc ngay →</span
+            >
+          </div>
+
+          <div
+            onclick="openStory('small-bamboo-a4')"
+            class="cursor-pointer bg-[#eff7f2] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-3"
+          >
+            <span class="text-2xl">🎋</span>
+            <h3 class="font-extrabold text-base">Góc nhìn tuổi trẻ</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Mỗi người có một múi giờ nở hoa riêng — đừng sốt ruột với hành
+              trình của mình.
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block"
+              >Đọc ngay →</span
+            >
+          </div>
+
+          <div
+            onclick="navigate('today')"
+            class="cursor-pointer bg-[#f4f3fc] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-3"
+          >
+            <span class="text-2xl">🧭</span>
+            <h3 class="font-extrabold text-base">Khám phá thói quen tuần</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              6 câu hỏi nhẹ nhàng giúp bạn nhìn lại nhịp sinh hoạt và nghỉ ngơi
+              của bản thân.
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block"
+              >Thử ngay →</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="bg-[#f4f7f5] dark:bg-zinc-900/50 py-14 px-4 sm:px-8 border-t border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-7xl mx-auto space-y-8">
+          <div>
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-sage-700"
+              >Mẹo nhỏ mỗi ngày</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">
+              🌿 Cẩm nang Sống chậm & Nghỉ ngơi Đúng cách
+            </h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div
+              class="bg-white dark:bg-zinc-900 p-6 rounded-3xl shadow-2xs space-y-3"
+            >
+              <span
+                class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold"
+                >Giấc ngủ sâu</span
+              >
+              <h3 class="font-extrabold text-base">
+                Quy tắc 30 phút không màn hình trước giờ ngủ
+              </h3>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+              >
+                Ánh sáng xanh từ điện thoại khiến não bộ lầm tưởng vẫn đang ban
+                ngày. Thay bằng 10 phút đọc truyện giấy hoặc nghe tiếng mưa rơi
+                sẽ giúp bạn dễ ngủ hơn rõ rệt.
+              </p>
+            </div>
+
+            <div
+              class="bg-white dark:bg-zinc-900 p-6 rounded-3xl shadow-2xs space-y-3"
+            >
+              <span
+                class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold"
+                >Thư giãn mắt & trí</span
+              >
+              <h3 class="font-extrabold text-base">
+                Quãng nghỉ 20-20-20 giữa giờ học và làm việc
+              </h3>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+              >
+                Cứ sau 20 phút nhìn màn hình, hãy nhìn ra xa khoảng 6 mét (20
+                feet) trong 20 giây và thả lỏng hai vai để giải tỏa căng thẳng
+                tích tụ.
+              </p>
+            </div>
+
+            <div
+              class="bg-white dark:bg-zinc-900 p-6 rounded-3xl shadow-2xs space-y-3"
+            >
+              <span
+                class="inline-block px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[11px] font-bold"
+                >Viết để nhẹ lòng</span
+              >
+              <h3 class="font-extrabold text-base">
+                Kỹ thuật "Đổ suy nghĩ ra giấy" cuối ngày
+              </h3>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+              >
+                Khi đầu óc có quá nhiều việc phải nhớ, hãy viết tất cả ra trang
+                nhật ký. Khi đã nằm trên giấy, não bộ sẽ yên tâm buông lỏng để
+                nghỉ ngơi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="bg-[#f8faf9] dark:bg-zinc-900/50 py-14 px-4 sm:px-8 border-y border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-7xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span
+                class="text-xs font-bold uppercase tracking-widest text-sage-700"
+                >Lan tỏa điều tích cực</span
+              >
+              <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">
+                💌 Những lời nhắn ấm áp từ Cộng đồng Tử tế
+              </h2>
+            </div>
+            <button
+              onclick="navigate('community')"
+              class="text-xs font-bold text-sage-800 hover:underline"
+            >
+              Gửi lời chúc & Nhặt chai thủy tinh →
+            </button>
+          </div>
+
+          <div id="home-community-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
+        <div
+          class="bg-sage-800 text-white rounded-[32px] p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8"
+        >
+          <div class="space-y-3 max-w-2xl">
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-sage-200"
+              >Góc nghỉ ngơi 5 phút</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold">
+              Nghe tiếng mưa rơi, hít thở chậm và thả nhẹ muộn phiền
+            </h2>
+            <p class="text-sm text-sage-100 leading-relaxed">
+              Nếu mắt đã mỏi vì màn hình hoặc đầu óc đang có quá nhiều suy nghĩ,
+              hãy ghé qua Không gian thư giãn hoặc tâm sự cùng mình nhé.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button
+              onclick="navigate('relax')"
+              class="bg-white text-sage-900 hover:bg-sage-50 px-6 py-3.5 rounded-full text-xs sm:text-sm font-extrabold"
+            >
+              🌧️ Vào phòng thư giãn
+            </button>
+            <button
+              onclick="toggleChatWidget(true)"
+              class="bg-sage-700 hover:bg-sage-600 text-white px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold"
+            >
+              💬 Tâm sự cùng mình
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 2: GIỚI THIỆU (ĐẦY ĐẶN 5 PHÂN KHU PHONG CÁCH TẠP CHÍ)           -->
+    <!-- ===================================================================== -->
+    <section id="page-about" class="page-view">
+      <div
+        class="bg-gradient-to-br from-[#e7efe9] via-[#f4f8f5] to-[#fcfdfb] dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 py-16 sm:py-20 px-4 sm:px-8 border-b border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span
+              class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-sage-700 dark:text-sage-400"
+            >
+              Câu chuyện của chúng tôi
+            </span>
+            <h1
+              class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.18]"
+            >
+              Một chốn nhỏ dịu dàng để
+              <span class="text-sage-700 dark:text-sage-400"
+                >dừng chân, đọc và thở</span
+              >
+              giữa nhịp sống vội.
+            </h1>
+            <p
+              class="text-base text-slate-600 dark:text-slate-300 leading-relaxed"
+            >
+              MINDCARE được tạo ra như một tạp chí đời sống kết hợp cuốn sổ tay
+              riêng tư. Ở đây không có những lời phán xét hay áp lực phải hoàn
+              hảo — chỉ có những câu chuyện ấm áp, những trang viết thật lòng và
+              một người bạn luôn sẵn sàng lắng nghe bạn mỗi ngày.
+            </p>
+            <div class="grid grid-cols-3 gap-4 pt-3">
+              <div
+                class="bg-white/80 dark:bg-zinc-900 p-4 rounded-2xl shadow-2xs"
+              >
+                <strong
+                  class="text-xl sm:text-2xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >24/7</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Luôn sẵn sàng lắng nghe</span
+                >
+              </div>
+              <div
+                class="bg-white/80 dark:bg-zinc-900 p-4 rounded-2xl shadow-2xs"
+              >
+                <strong
+                  class="text-xl sm:text-2xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >100%</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Không gian riêng tư, bảo mật</span
+                >
+              </div>
+              <div
+                class="bg-white/80 dark:bg-zinc-900 p-4 rounded-2xl shadow-2xs"
+              >
+                <strong
+                  class="text-xl sm:text-2xl font-extrabold text-sage-800 dark:text-sage-300 block"
+                  >5 phút</strong
+                >
+                <span class="text-[11px] text-slate-500"
+                  >Mỗi ngày để lòng nhẹ hơn</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div
+              class="rounded-[32px] overflow-hidden shadow-xl border-4 border-white dark:border-zinc-800"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80"
+                alt="Không gian sống chậm MINDCARE"
+                class="w-full h-80 sm:h-96 object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-8 py-16 space-y-6">
+        <div class="text-center space-y-2">
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Khởi nguồn ý tưởng</span
+          >
+          <h2 class="text-2xl sm:text-3xl font-extrabold">
+            Vì sao MINDCARE ra đời?
+          </h2>
+        </div>
+        <div
+          class="story-prose bg-white dark:bg-zinc-900 p-8 sm:p-11 rounded-[32px] shadow-xs border border-slate-100 dark:border-zinc-800 text-base sm:text-[17px] text-slate-700 dark:text-slate-200 leading-[1.9] space-y-5"
+        >
+          <p>
+            Giữa guồng quay học tập, công việc và những tin nhắn nối dài không
+            dứt, rất nhiều người trong chúng ta quen với việc tự nhủ
+            <em>"ráng thêm chút nữa thôi"</em> mà quên mất việc hỏi bản thân hôm
+            nay đang thấy thế nào.
+          </p>
+          <p>
+            Khi mệt mỏi hay chênh vênh, thứ ta cần nhất đôi khi không phải là
+            những lời khuyên giáo điều hay thuật ngữ phức tạp, mà chỉ đơn giản
+            là <strong>một câu chuyện hay để thấy mình được đồng cảm</strong>,
+            <strong>một trang giấy trắng để trút bớt suy nghĩ</strong>, và
+            <strong>một người bạn kiên nhẫn lắng nghe</strong> mà không vội ngắt
+            lời.
+          </p>
+          <p>
+            Đó chính là lý do MINDCARE ra đời — để mỗi lần bạn mở trang web này
+            lên, bạn đều cảm thấy như vừa bước vào một góc quán quen yên tĩnh
+            bên khung cửa sổ đầy nắng.
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="bg-[#f4f7f5] dark:bg-zinc-900/60 py-16 px-4 sm:px-8 border-y border-slate-200/60 dark:border-zinc-800"
+      >
+        <div class="max-w-6xl mx-auto space-y-10">
+          <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-sage-700"
+              >Những điều nhỏ bé ở đây</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold">
+              4 Trụ cột Đồng hành Mỗi ngày
+            </h2>
+            <p class="text-sm text-slate-500">
+              Mỗi chuyên mục được thiết kế nhẹ nhàng để bạn sử dụng theo nhịp độ
+              riêng của mình.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div
+              class="bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-3 flex flex-col justify-between"
+            >
+              <div class="space-y-2.5">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-sage-100 dark:bg-sage-900/60 flex items-center justify-center text-2xl"
+                >
+                  📖
+                </div>
+                <h3 class="font-extrabold text-lg">
+                  1. Tạp chí Truyện - Báo & Tản văn A4
+                </h3>
+                <p
+                  class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
+                  Tuyển tập những bài viết dài giàu hình ảnh về đời sống, giấc
+                  ngủ, tuổi trẻ và nghệ thuật buông nhẹ áp lực. Bạn còn có thể
+                  nhập bất kỳ chủ đề nào để AI viết tặng riêng một bài tản văn
+                  mới.
+                </p>
+              </div>
+              <button
+                onclick="navigate('stories')"
+                class="text-xs font-bold text-sage-800 dark:text-sage-300 hover:underline text-left pt-2"
+              >
+                Khám phá kho Truyện - Báo →
+              </button>
+            </div>
+
+            <div
+              class="bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-3 flex flex-col justify-between"
+            >
+              <div class="space-y-2.5">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-2xl"
+                >
+                  🌦️
+                </div>
+                <h3 class="font-extrabold text-lg">
+                  2. Nhật ký Mỗi ngày & Giấc ngủ
+                </h3>
+                <p
+                  class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
+                  Ghi lại sắc thái ngày hôm nay qua biểu tượng thời tiết, lưu
+                  giữ chất lượng giấc ngủ và theo dõi biểu đồ nhịp điệu cảm xúc
+                  qua từng tuần một cách trực quan, riêng tư.
+                </p>
+              </div>
+              <button
+                onclick="navigate('journal')"
+                class="text-xs font-bold text-sage-800 dark:text-sage-300 hover:underline text-left pt-2"
+              >
+                Mở sổ tay Nhật ký →
+              </button>
+            </div>
+
+            <div
+              class="bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-3 flex flex-col justify-between"
+            >
+              <div class="space-y-2.5">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-950/60 flex items-center justify-center text-2xl"
+                >
+                  🌙
+                </div>
+                <h3 class="font-extrabold text-lg">
+                  3. Thói quen Nhỏ & Không gian Thư giãn
+                </h3>
+                <p
+                  class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
+                  Tích góp những thói quen tích cực mỗi ngày, ghi lại điều biết
+                  ơn, lắng nghe tiếng mưa rơi, tập nhịp thở 4-7-8 hoặc thả nhẹ
+                  muộn phiền vào làn khói ấm.
+                </p>
+              </div>
+              <button
+                onclick="navigate('relax')"
+                class="text-xs font-bold text-sage-800 dark:text-sage-300 hover:underline text-left pt-2"
+              >
+                Ghé phòng Thư giãn →
+              </button>
+            </div>
+
+            <div
+              class="bg-white dark:bg-zinc-900 p-7 rounded-3xl shadow-xs space-y-3 flex flex-col justify-between"
+            >
+              <div class="space-y-2.5">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 flex items-center justify-center text-2xl"
+                >
+                  💬
+                </div>
+                <h3 class="font-extrabold text-lg">
+                  4. Bạn Đồng Hành & Cộng đồng Tử tế
+                </h3>
+                <p
+                  class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
+                  Trò chuyện tự nhiên liền mạch với Bạn Đồng Hành AI bất cứ khi
+                  nào bạn muốn tâm sự, hoặc gửi và nhận những lời chúc ẩn danh
+                  ấm áp từ cộng đồng.
+                </p>
+              </div>
+              <button
+                onclick="toggleChatWidget(true)"
+                class="text-xs font-bold text-sage-800 dark:text-sage-300 hover:underline text-left pt-2"
+              >
+                Bắt đầu trò chuyện ngay →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 py-16 space-y-10">
+        <div class="text-center space-y-2">
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Gợi ý trải nghiệm</span
+          >
+          <h2 class="text-2xl sm:text-3xl font-extrabold">
+            5 Phút Dịu Dàng Mỗi Ngày Cùng MINDCARE
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="p-7 rounded-3xl bg-[#fdf8ee] dark:bg-zinc-900 space-y-3">
+            <span
+              class="inline-flex w-8 h-8 rounded-full bg-amber-600 text-white font-extrabold text-xs items-center justify-center"
+              >01</span
+            >
+            <h3 class="font-extrabold text-base">
+              Buổi sáng: Đặt một thói quen nhỏ
+            </h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Chọn một việc thật nhẹ nhàng như uống đủ nước, vươn vai 5 phút
+              hoặc đọc một mẩu tản văn ngắn để khởi đầu ngày mới.
+            </p>
+          </div>
+
+          <div class="p-7 rounded-3xl bg-[#eff7f2] dark:bg-zinc-900 space-y-3">
+            <span
+              class="inline-flex w-8 h-8 rounded-full bg-sage-800 text-white font-extrabold text-xs items-center justify-center"
+              >02</span
+            >
+            <h3 class="font-extrabold text-base">
+              Buổi chiều: Nghỉ ngơi & Tâm sự
+            </h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Khi thấy hơi quá tải, hãy mở tiếng mưa rơi thư giãn hoặc nhắn vài
+              dòng tâm sự cùng Bạn Đồng Hành để giải tỏa bớt suy nghĩ.
+            </p>
+          </div>
+
+          <div class="p-7 rounded-3xl bg-[#f1f5f9] dark:bg-zinc-900 space-y-3">
+            <span
+              class="inline-flex w-8 h-8 rounded-full bg-indigo-600 text-white font-extrabold text-xs items-center justify-center"
+              >03</span
+            >
+            <h3 class="font-extrabold text-base">
+              Buổi tối: Viết nhật ký & Ngủ sâu
+            </h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Ghi lại một điều biết ơn nhỏ trong ngày, đọc một câu chuyện đêm
+              khuya êm dịu và thả lỏng cơ thể trước khi đi ngủ.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 pb-8">
+        <div
+          class="bg-sage-800 text-white rounded-[32px] p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6"
+        >
+          <div class="space-y-2 max-w-xl">
+            <h3 class="text-2xl sm:text-3xl font-extrabold">
+              Sẵn sàng dành một khoảng lặng cho riêng mình chưa?
+            </h3>
+            <p class="text-xs sm:text-sm text-sage-100 leading-relaxed">
+              Hãy bắt đầu bằng một trang truyện hay hoặc viết vài dòng đầu tiên
+              vào cuốn sổ tay của bạn hôm nay.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button
+              onclick="navigate('stories')"
+              class="bg-white text-sage-900 hover:bg-sage-50 px-6 py-3.5 rounded-full text-xs sm:text-sm font-extrabold"
+            >
+              📖 Đọc Truyện - Báo
+            </button>
+            <a
+              href="account.html"
+              class="bg-sage-700 hover:bg-sage-600 text-white px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold"
+              >👤 Tạo tài khoản lưu sổ tay</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 3: TRUYỆN - BÁO                                                 -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-stories"
+      class="page-view max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-10"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Tạp chí & Góc đọc chữa lành</span
+          >
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+            📰 Truyện - Báo & Tản văn 1 Trang A4
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Những bài viết dài giàu hình ảnh, được tuyển chọn và sáng tác riêng
+            theo cảm xúc của bạn.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs font-bold">
+        <button
+          onclick="filterStories('all', this)"
+          class="story-cat-btn px-4 py-2 rounded-full bg-sage-800 text-white"
+        >
+          Tất cả bài viết
+        </button>
+        <button
+          onclick="filterStories('Tản văn & Đời sống', this)"
+          class="story-cat-btn px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300"
+        >
+          Tản văn & Đời sống
+        </button>
+        <button
+          onclick="filterStories('Chuyện đêm khuya', this)"
+          class="story-cat-btn px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300"
+        >
+          Chuyện đêm khuya
+        </button>
+        <button
+          onclick="filterStories('Góc nhìn cuộc sống', this)"
+          class="story-cat-btn px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300"
+        >
+          Góc nhìn cuộc sống
+        </button>
+        <button
+          onclick="filterStories('Mẹo sống chậm', this)"
+          class="story-cat-btn px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300"
+        >
+          Mẹo sống chậm
+        </button>
+      </div>
+
+      <div
+        class="bg-[#f2f6f3] dark:bg-zinc-900 p-6 rounded-3xl flex flex-col md:flex-row items-center gap-4"
+      >
+        <div class="flex-1 space-y-1">
+          <h3 class="font-bold text-sm text-sage-900 dark:text-white">
+            ✨ Bạn muốn đọc câu chuyện về chủ đề gì hôm nay?
+          </h3>
+          <p class="text-xs text-slate-500">
+            Gõ một từ khóa (vd:
+            <em
+              >cơn mưa chiều, áp lực thi cử, giấc ngủ ngon, tuổi đôi mươi...</em
+            >) để AI viết tặng bạn một bài dài 1 trang A4.
+          </p>
+        </div>
+        <form
+          onsubmit="generateGeminiStory(event)"
+          class="flex w-full md:w-auto gap-2"
+        >
+          <input
+            id="story-topic-input"
+            type="text"
+            placeholder="Nhập chủ đề bạn thích..."
+            class="flex-1 md:w-64 px-4 py-2.5 rounded-full bg-white dark:bg-zinc-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+          />
+          <button
+            type="submit"
+            id="gen-story-btn"
+            class="bg-sage-800 hover:bg-sage-900 text-white px-5 py-2.5 rounded-full text-xs font-bold shrink-0"
+          >
+            ✨ Viết bài mới
+          </button>
+        </form>
+      </div>
+
+      <div id="all-stories-grid" class="grid md:grid-cols-2 gap-8"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 4: HÔM NAY ĐỌC GÌ?                                              -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-today"
+      class="page-view max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-12"
+    >
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-sage-700"
+          >Góc gợi ý cá nhân hóa</span
+        >
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+          📚 Hôm nay đọc gì? & Khám phá Thói quen Tuần
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Chọn trạng thái hiện tại của bạn để mở ngay trang đọc phù hợp, hoặc
+          thử bộ 6 câu hỏi khám phá nhịp sinh hoạt.
+        </p>
+      </div>
+
+      <div class="space-y-5">
+        <h2 class="text-xl font-extrabold">
+          🧭 Chọn trang đọc theo tâm trạng lúc này
+        </h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div
+            onclick="openStory('rainy-balcony-a4')"
+            class="cursor-pointer bg-[#eef6f1] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-2.5"
+          >
+            <span class="text-2xl">🍃</span>
+            <h3 class="font-extrabold text-base">Khi lòng đang bình yên</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Đọc tản văn "Ban công ngày mưa và niềm vui từ những điều không cần
+              vội".
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block pt-1"
+              >Mở trang đọc →</span
+            >
+          </div>
+
+          <div
+            onclick="openStory('cup-of-tea-a4')"
+            class="cursor-pointer bg-[#fdf8ee] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-2.5"
+          >
+            <span class="text-2xl">☕</span>
+            <h3 class="font-extrabold text-base">Khi công việc hơi quá tải</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Đọc "Chiếc cốc đầy nước bên khung cửa sổ và nghệ thuật đặt xuống
+              đúng lúc".
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block pt-1"
+              >Mở trang đọc →</span
+            >
+          </div>
+
+          <div
+            onclick="openStory('midnight-train-a4')"
+            class="cursor-pointer bg-[#f1f5f9] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-2.5"
+          >
+            <span class="text-2xl">🌙</span>
+            <h3 class="font-extrabold text-base">Khi đêm khuya khó ngủ</h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Đọc "Chuyến tàu đêm qua thung lũng sương và cách để suy nghĩ trôi
+              qua".
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block pt-1"
+              >Mở trang đọc →</span
+            >
+          </div>
+
+          <div
+            onclick="openStory('small-bamboo-a4')"
+            class="cursor-pointer bg-[#f6f3fc] dark:bg-zinc-900 p-6 rounded-3xl hover:shadow-md transition space-y-2.5"
+          >
+            <span class="text-2xl">🌱</span>
+            <h3 class="font-extrabold text-base">
+              Khi thấy mình chậm hơn bạn bè
+            </h3>
+            <p
+              class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+            >
+              Đọc "Bốn năm lặng lẽ dưới lòng đất của mầm tre và mùa xuân không
+              vội vã".
+            </p>
+            <span
+              class="text-xs font-bold text-sage-800 dark:text-sage-300 inline-block pt-1"
+              >Mở trang đọc →</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="gentle-habit-check"
+        class="bg-[#f6f8f7] dark:bg-zinc-900 rounded-3xl p-7 sm:p-9 space-y-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold text-sage-700"
+              >✨ Góc khám phá thói quen tuần này</span
+            >
+            <h2 class="text-xl font-extrabold mt-0.5">
+              Nhịp sinh hoạt & Nghỉ ngơi của bạn đang ở mức nào?
+            </h2>
+          </div>
+          <span
+            id="quiz-badge"
+            class="px-3.5 py-1 rounded-full bg-white dark:bg-zinc-800 text-xs font-bold"
+            >Câu 1 / 6</span
+          >
+        </div>
+
+        <div id="quiz-box" class="space-y-4">
+          <p id="quiz-q" class="font-bold text-base sm:text-lg"></p>
+          <div id="quiz-opts" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="quiz-result" class="hidden space-y-4">
+          <h3
+            id="quiz-res-title"
+            class="font-extrabold text-xl text-sage-900 dark:text-white"
+          ></h3>
+          <p
+            id="quiz-res-desc"
+            class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"
+          ></p>
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-950 space-y-1.5">
+            <p class="text-xs font-bold text-sage-700">
+              🌿 Vài điều chỉnh nhỏ rất dễ áp dụng cho bạn:
+            </p>
+            <ul id="quiz-res-plan" class="space-y-1.5 text-sm"></ul>
+          </div>
+          <div class="flex gap-3">
+            <button
+              onclick="talkQuizWithAI()"
+              class="bg-sage-800 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+            >
+              💬 Tâm sự thêm với mình
+            </button>
+            <button
+              onclick="resetQuiz()"
+              class="px-4 py-2.5 rounded-full bg-white dark:bg-zinc-800 text-xs font-semibold"
+            >
+              Làm lại
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-zinc-900 rounded-3xl p-7 sm:p-9 border border-slate-200/70 dark:border-zinc-800 grid md:grid-cols-12 gap-6 items-center"
+      >
+        <div class="md:col-span-8 space-y-2">
+          <span class="text-xs font-bold text-amber-700 uppercase"
+            >Góc chiêm nghiệm</span
+          >
+          <h3 class="text-xl font-extrabold">Bài học từ chiếc đồng hồ cát</h3>
+          <p
+            class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+          >
+            Trong một chiếc đồng hồ cát, hàng ngàn hạt cát ở bầu trên không thể
+            cùng lúc rơi xuống bầu dưới. Chúng chỉ đi qua eo thắt từng hạt một,
+            chậm rãi nhưng đều đặn. Cuộc sống và công việc của chúng ta cũng vậy
+            — hãy giải quyết từng việc một thay vì lo lắng cho cả trăm việc cùng
+            lúc.
+          </p>
+        </div>
+        <div class="md:col-span-4 flex md:justify-end">
+          <button
+            onclick="navigate('habits')"
+            class="bg-sage-800 hover:bg-sage-900 text-white px-6 py-3 rounded-full text-xs font-bold"
+          >
+            🌱 Chọn 1 việc nhỏ hôm nay
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 5: NHẬT KÝ MỖI NGÀY & GIẤC NGỦ                                 -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-journal"
+      class="page-view max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-8"
+    >
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-sage-700"
+          >Sổ tay riêng tư của bạn</span
+        >
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+          🌦️ Nhật ký Mỗi ngày & 😴 Giấc ngủ
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Ghi lại sắc thái cảm xúc, chất lượng giấc ngủ và theo dõi nhịp điệu
+          bình yên qua từng ngày.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div
+          class="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-7 shadow-xs space-y-5"
+        >
+          <h3 class="font-bold text-base">Bầu trời hôm nay của bạn thế nào?</h3>
+          <div class="grid grid-cols-5 gap-2 text-center text-xs">
+            <button
+              type="button"
+              onclick="pickWeather('Vui vẻ', 'Nắng ấm', '☀️', this)"
+              class="w-btn ring-2 ring-sage-700 bg-sage-50/70 dark:bg-zinc-800 p-2.5 rounded-2xl"
+            >
+              ☀️
+              <div class="mt-1">Nắng ấm</div>
+            </button>
+            <button
+              type="button"
+              onclick="pickWeather('Thư thái', 'Gió nhẹ', '🍃', this)"
+              class="w-btn bg-slate-50 dark:bg-zinc-800 p-2.5 rounded-2xl"
+            >
+              🍃
+              <div class="mt-1">Gió nhẹ</div>
+            </button>
+            <button
+              type="button"
+              onclick="pickWeather('Trầm tư', 'Nhiều mây', '☁️', this)"
+              class="w-btn bg-slate-50 dark:bg-zinc-800 p-2.5 rounded-2xl"
+            >
+              ☁️
+              <div class="mt-1">Nhiều mây</div>
+            </button>
+            <button
+              type="button"
+              onclick="pickWeather('Buồn bã', 'Mưa rào', '🌧️', this)"
+              class="w-btn bg-slate-50 dark:bg-zinc-800 p-2.5 rounded-2xl"
+            >
+              🌧️
+              <div class="mt-1">Mưa rào</div>
+            </button>
+            <button
+              type="button"
+              onclick="pickWeather('Căng thẳng', 'Giông bão', '⛈️', this)"
+              class="w-btn bg-slate-50 dark:bg-zinc-800 p-2.5 rounded-2xl"
+            >
+              ⛈️
+              <div class="mt-1">Giông bão</div>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button
+              type="button"
+              onclick="toggleTag(this, 'Học tập')"
+              class="tag-btn bg-slate-100 dark:bg-zinc-800 px-3.5 py-1.5 rounded-full"
+            >
+              📚 Học tập
+            </button>
+            <button
+              type="button"
+              onclick="toggleTag(this, 'Công việc')"
+              class="tag-btn bg-slate-100 dark:bg-zinc-800 px-3.5 py-1.5 rounded-full"
+            >
+              💼 Công việc
+            </button>
+            <button
+              type="button"
+              onclick="toggleTag(this, 'Gia đình')"
+              class="tag-btn bg-slate-100 dark:bg-zinc-800 px-3.5 py-1.5 rounded-full"
+            >
+              🏡 Gia đình
+            </button>
+            <button
+              type="button"
+              onclick="toggleTag(this, 'Tình cảm')"
+              class="tag-btn bg-slate-100 dark:bg-zinc-800 px-3.5 py-1.5 rounded-full"
+            >
+              💛 Tình cảm
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold text-slate-500 block"
+              >💡 Bí ý tưởng? Bấm chọn một gợi ý viết nhanh:</span
+            >
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onclick="
+                  fillJournalPrompt(
+                    'Hôm nay có một khoảnh khắc nhỏ khiến mình mỉm cười là...',
+                  )
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Khoảnh khắc vui
+              </button>
+              <button
+                type="button"
+                onclick="
+                  fillJournalPrompt(
+                    'Điều làm mình hơi bận tâm hôm nay là..., nhưng mình sẽ tạm gác lại để nghỉ ngơi.',
+                  )
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Gỡ rối suy nghĩ
+              </button>
+              <button
+                type="button"
+                onclick="
+                  fillJournalPrompt(
+                    'Tối nay mình tự thưởng cho bản thân một bữa ăn ngon và...',
+                  )
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Tự chăm sóc mình
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span>Độ thư thái hôm nay</span
+              ><strong id="score-label">8 / 10</strong>
+            </div>
+            <input
+              id="journal-score"
+              type="range"
+              min="1"
+              max="10"
+              value="8"
+              oninput="
+                document.getElementById('score-label').innerText =
+                  this.value + ' / 10'
+              "
+              class="w-full accent-sage-700"
+            />
+          </div>
+
+          <textarea
+            id="journal-note"
+            rows="4"
+            placeholder="Viết tự do điều bạn nghĩ hoặc chuyện xảy ra hôm nay..."
+            class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+          ></textarea>
+          <button
+            onclick="saveJournal()"
+            id="journal-save-btn"
+            class="w-full bg-sage-800 hover:bg-sage-900 text-white py-3.5 rounded-full text-sm font-bold transition"
+          >
+            Lưu trang nhật ký
+          </button>
+
+          <div
+            id="journal-story-nudge"
+            class="hidden p-4 rounded-2xl bg-amber-50/90 dark:bg-zinc-800 text-xs space-y-2"
+          >
+            <p
+              id="nudge-text"
+              class="text-slate-700 dark:text-slate-200 leading-relaxed"
+            ></p>
+            <button
+              onclick="navigate('stories')"
+              class="font-bold text-sage-800 dark:text-sage-300 underline"
+            >
+              📖 Đọc mẩu chuyện mình vừa chọn cho bạn →
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="grid sm:grid-cols-12 gap-5">
+            <div
+              class="sm:col-span-7 bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-xs"
+            >
+              <p class="text-xs font-bold mb-2">
+                📈 Nhịp điệu thư thái những ngày qua
+              </p>
+              <div class="h-44"><canvas id="journalLineChart"></canvas></div>
+            </div>
+            <div
+              class="sm:col-span-5 bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-xs"
+            >
+              <p class="text-xs font-bold mb-2">🍩 Sắc thái ngày của bạn</p>
+              <div class="h-44"><canvas id="journalPieChart"></canvas></div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-xs space-y-3"
+          >
+            <p class="text-sm font-bold text-indigo-700 dark:text-indigo-300">
+              😴 Giấc ngủ đêm qua của bạn
+            </p>
+            <div class="grid sm:grid-cols-12 gap-2.5">
+              <input
+                id="sleep-hours"
+                type="number"
+                step="0.5"
+                value="7.5"
+                class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 text-sm"
+              />
+              <select
+                id="sleep-quality"
+                class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 text-sm"
+              >
+                <option value="5">⭐⭐⭐⭐⭐ Ngủ rất sâu</option>
+                <option value="4" selected>⭐⭐⭐⭐ Ngủ ngon</option>
+                <option value="3">⭐⭐⭐ Bình thường</option>
+                <option value="2">⭐⭐ Chập chờn</option>
+              </select>
+              <button
+                onclick="saveSleep()"
+                class="sm:col-span-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full py-2.5 text-xs font-bold"
+              >
+                Ghi lại giấc ngủ
+              </button>
+            </div>
+            <div id="sleep-list" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+
+          <div id="journal-list" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 6: THÓI QUEN NHỎ & LỌ BIẾT ƠN                                   -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-habits"
+      class="page-view max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-10"
+    >
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-sage-700"
+          >Từng bước nhỏ mỗi ngày</span
+        >
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+          🌱 Thói quen Nhỏ & 🙏 Lọ Biết Ơn Hàng Ngày
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Những thay đổi bền vững nhất luôn bắt đầu từ những việc thật nhỏ và dễ
+          thực hiện mỗi ngày.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div
+          class="bg-white dark:bg-zinc-900 rounded-3xl p-7 shadow-xs space-y-4"
+        >
+          <h3 class="font-extrabold text-base">🎯 Thói quen nhỏ hôm nay</h3>
+          <form onsubmit="addGoal(event)" class="flex gap-2">
+            <input
+              id="goal-input"
+              type="text"
+              placeholder="Vd: Uống đủ nước, ngủ trước 23h..."
+              class="flex-1 px-3.5 py-2.5 rounded-full bg-slate-50 dark:bg-zinc-800 text-xs"
+              required
+            />
+            <button
+              class="bg-sage-800 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+            >
+              Thêm
+            </button>
+          </form>
+
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold text-slate-500 block"
+              >✨ Gợi ý thêm nhanh 1-chạm:</span
+            >
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onclick="
+                  quickAddHabit('Uống một cốc nước ấm ngay khi thức dậy')
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Uống nước ấm sáng
+              </button>
+              <button
+                type="button"
+                onclick="
+                  quickAddHabit('Tắt điện thoại 20 phút trước khi đi ngủ')
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Rời màn hình sớm
+              </button>
+              <button
+                type="button"
+                onclick="
+                  quickAddHabit('Đi bộ hít thở khí trời 15 phút buổi chiều')
+                "
+                class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300 hover:bg-sage-100"
+              >
+                + Đi bộ 15 phút
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="goal-list"
+            class="space-y-2 max-h-80 overflow-y-auto text-xs"
+          ></div>
+        </div>
+
+        <div
+          class="bg-white dark:bg-zinc-900 rounded-3xl p-7 shadow-xs space-y-4"
+        >
+          <h3 class="font-extrabold text-base">🙏 Lọ Biết Ơn Hàng Ngày</h3>
+          <form onsubmit="addGratitude(event)" class="flex gap-2">
+            <input
+              id="gratitude-input"
+              type="text"
+              placeholder="Điều nhỏ khiến bạn mỉm cười hôm nay..."
+              class="flex-1 px-3.5 py-2.5 rounded-full bg-slate-50 dark:bg-zinc-800 text-xs"
+              required
+            />
+            <button
+              class="bg-amber-600 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+            >
+              Lưu
+            </button>
+          </form>
+          <div
+            id="gratitude-list"
+            class="space-y-2 max-h-80 overflow-y-auto text-xs"
+          ></div>
+        </div>
+      </div>
+
+      <div
+        class="bg-[#f3f6f4] dark:bg-zinc-900 rounded-3xl p-7 sm:p-8 space-y-5"
+      >
+        <div>
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Gợi ý nhẹ nhàng</span
+          >
+          <h2 class="text-xl font-extrabold mt-0.5">
+            🗓️ Thử thách 7 Ngày Chăm sóc Bản thân
+          </h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >Ngày 1 – 2: Dọn gọn góc bàn</strong
+            >
+            <p class="text-slate-500">
+              Sắp xếp lại góc học tập/làm việc để đầu óc thông thoáng hơn.
+            </p>
+          </div>
+          <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >Ngày 3 – 4: Ngủ sớm hơn 30 phút</strong
+            >
+            <p class="text-slate-500">
+              Khép lại công việc sớm và đọc một trang truyện đêm khuya.
+            </p>
+          </div>
+          <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >Ngày 5 – 6: Ăn một bữa thật chậm</strong
+            >
+            <p class="text-slate-500">
+              Không vừa ăn vừa lướt điện thoại, thưởng thức trọn vẹn hương vị
+              món ăn.
+            </p>
+          </div>
+          <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >Ngày 7: Gửi một lời cảm ơn</strong
+            >
+            <p class="text-slate-500">
+              Nhắn tin hỏi thăm một người thân hoặc để lại lời chúc trên Cộng
+              đồng tử tế.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 7: KHÔNG GIAN THƯ GIÃN                                          -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-relax"
+      class="page-view max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-10"
+    >
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-sage-700"
+          >Thả lỏng tâm trí</span
+        >
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+          🌙 Không gian Thư giãn, Nhịp thở Chậm & 🔥 Gửi Đi Muộn Phiền
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Dành vài phút yên tĩnh để điều hòa nhịp thở, lắng nghe âm thanh tự
+          nhiên và thả nhẹ những bận tâm.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-7">
+        <div class="bg-[#f2f7fa] dark:bg-zinc-900 rounded-3xl p-7 space-y-5">
+          <div class="flex justify-between items-center">
+            <h3 class="font-extrabold text-base">🎛️ Âm thanh Thiên nhiên</h3>
+            <button
+              onclick="stopSound()"
+              class="text-xs text-rose-600 font-bold"
+            >
+              Tắt hết
+            </button>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span>🌧️ Tiếng mưa rơi</span><span id="v-rain">0%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                oninput="mixSound('rain', this.value)"
+                class="w-full accent-sky-600"
+              />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span>🌊 Sóng biển vỗ</span><span id="v-ocean">0%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                oninput="mixSound('ocean', this.value)"
+                class="w-full accent-cyan-600"
+              />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span>🔔 Giai điệu êm dịu</span><span id="v-zen">0%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                oninput="mixSound('zen', this.value)"
+                class="w-full accent-amber-600"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="bg-[#f1f6f3] dark:bg-zinc-900 rounded-3xl p-7 flex flex-col items-center justify-between text-center space-y-5"
+        >
+          <h3 class="font-extrabold text-base">🌬️ Nhịp thở 4 - 7 - 8</h3>
+          <div
+            id="breath-orb"
+            class="breath-circle w-36 h-36 rounded-full bg-white dark:bg-sage-900/60 shadow-inner flex flex-col items-center justify-center"
+          >
+            <span
+              id="breath-txt"
+              class="font-bold text-base text-sage-900 dark:text-white"
+              >Sẵn sàng</span
+            >
+            <span id="breath-sub" class="text-xs text-slate-500 mt-1"
+              >4s • 7s • 8s</span
+            >
+          </div>
+          <div class="flex gap-2.5">
+            <button
+              onclick="startBreath()"
+              class="bg-sage-800 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+            >
+              Bắt đầu
+            </button>
+            <button
+              onclick="stopBreath()"
+              class="bg-white dark:bg-zinc-800 px-4 py-2.5 rounded-full text-xs font-semibold"
+            >
+              Dừng
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#fdf7ef] dark:bg-zinc-900 rounded-3xl p-7 space-y-4">
+          <h3 class="font-extrabold text-base">🔥 Gửi Đi Muộn Phiền</h3>
+          <p class="text-xs text-slate-500">
+            Viết ra điều khiến bạn bận tâm và để nó hóa thành làn khói nhẹ bay
+            đi.
+          </p>
+          <div id="worry-wrap">
+            <textarea
+              id="worry-text"
+              rows="4"
+              placeholder="Viết ra điều bạn muốn buông nhẹ lúc này..."
+              class="w-full p-4 rounded-2xl bg-white dark:bg-zinc-800 text-sm focus:outline-none"
+            ></textarea>
+          </div>
+          <button
+            onclick="burnWorry()"
+            class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-full text-xs font-bold"
+          >
+            🔥 Thả nhẹ bay đi
+          </button>
+          <p
+            id="worry-done"
+            class="hidden text-xs text-emerald-600 font-semibold text-center"
+          >
+            ✨ Đã nhẹ nhõm hơn một chút rồi nhé!
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-zinc-900 rounded-3xl p-7 sm:p-8 border border-slate-200/70 dark:border-zinc-800 space-y-5"
+      >
+        <div>
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Thư giãn tại chỗ</span
+          >
+          <h2 class="text-xl font-extrabold mt-0.5">
+            🧘 4 Bước Thả Lỏng Cơ Thể Ngay Trên Ghế Ngồi
+          </h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >1. Thả lỏng vùng trán & mắt</strong
+            >
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+              Khép nhẹ đôi mắt trong 10 giây, giãn cơ vùng chân mày và thả lỏng
+              hàm dưới.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >2. Hạ thấp hai bờ vai</strong
+            >
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+              Hít vào nhún nhẹ hai vai lên cao, sau đó thở ra thả rơi hai vai
+              xuống hoàn toàn.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >3. Duỗi nhẹ cổ tay & ngón tay</strong
+            >
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+              Xoay nhẹ cổ tay 5 vòng mỗi chiều sau khi gõ phím hoặc cầm điện
+              thoại lâu.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-1.5">
+            <strong class="text-sage-800 dark:text-sage-300 block"
+              >4. Đặt bàn chân chạm sàn</strong
+            >
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+              Cảm nhận mặt sàn vững chắc nâng đỡ đôi chân và hít một hơi thật
+              sâu, êm ái.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TRANG 8: CỘNG ĐỒNG TỬ TẾ                                              -->
+    <!-- ===================================================================== -->
+    <section
+      id="page-community"
+      class="page-view max-w-5xl mx-auto px-4 sm:px-8 py-12 space-y-8"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-sage-700"
+            >Kết nối dịu dàng</span
+          >
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+            💌 Bức tường Tử tế & Chai Thủy tinh Lời chúc
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Gửi đi một lời động viên ẩn danh hoặc vớt lên một thông điệp ấm áp
+            dành cho bạn hôm nay.
+          </p>
+        </div>
+        <button
+          onclick="randomBottle()"
+          class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+        >
+          🍾 Vớt một lời nhắn ngẫu nhiên
+        </button>
+      </div>
+
+      <div
+        id="bottle-box"
+        class="hidden p-5 rounded-3xl bg-sky-50 dark:bg-sky-950/60 text-sm italic text-slate-800 dark:text-slate-100"
+      ></div>
+
+      <div
+        class="bg-white dark:bg-zinc-900 p-6 rounded-3xl shadow-xs space-y-4"
+      >
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="kind-msg"
+            type="text"
+            placeholder="Viết một lời chúc hoặc câu động viên gửi đến mọi người..."
+            class="flex-1 px-4 py-3 rounded-full bg-slate-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600"
+          />
+          <button
+            onclick="postKindness()"
+            class="bg-sage-800 hover:bg-sage-900 text-white px-6 py-3 rounded-full text-xs font-bold shrink-0"
+          >
+            Gửi lên bức tường
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <span class="font-bold text-slate-500">✨ Gợi ý lời chúc nhanh:</span>
+          <button
+            type="button"
+            onclick="
+              fillKindness(
+                'Chúc ai đọc được dòng này tối nay sẽ có một giấc ngủ thật ngon và bình yên!',
+              )
+            "
+            class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300"
+          >
+            + Chúc ngủ ngon
+          </button>
+          <button
+            type="button"
+            onclick="
+              fillKindness(
+                'Bạn đang làm rất tốt rồi, đừng quá khắt khe với bản thân nhé!',
+              )
+            "
+            class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300"
+          >
+            + Động viên cố gắng
+          </button>
+          <button
+            type="button"
+            onclick="
+              fillKindness(
+                'Mong ngày mai của bạn sẽ có nắng ấm và nhiều niềm vui bất ngờ!',
+              )
+            "
+            class="px-3 py-1 rounded-full bg-sage-50 dark:bg-zinc-800 text-sage-800 dark:text-sage-300"
+          >
+            + Chúc ngày mới vui
+          </button>
+        </div>
+      </div>
+
+      <div id="kindness-list" class="grid sm:grid-cols-2 gap-4 text-xs"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ĐỌC TRUYỆN - BÁO DÀI CHUẨN 1 TRANG A4 KÈM HÌNH ẢNH              -->
+    <!-- ===================================================================== -->
+    <div
+      id="story-modal"
+      class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-6"
+    >
+      <div
+        class="bg-[#fffefb] dark:bg-zinc-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+      >
+        <div class="relative h-60 sm:h-72 w-full overflow-hidden">
+          <img
+            id="modal-story-img"
+            src=""
+            alt="Minh họa bài viết"
+            class="w-full h-full object-cover"
+          />
+          <button
+            onclick="closeModal('story-modal')"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-7 sm:p-12 space-y-6">
+          <div
+            class="space-y-2 border-b border-slate-200/80 dark:border-zinc-800 pb-5"
+          >
+            <span
+              id="modal-story-cat"
+              class="text-xs font-bold text-sage-700 uppercase tracking-wider"
+            ></span>
+            <h2
+              id="modal-story-title"
+              class="text-2xl sm:text-3xl font-extrabold leading-snug"
+            ></h2>
+          </div>
+
+          <article
+            id="modal-story-body"
+            class="story-prose text-base sm:text-[17px] text-slate-800 dark:text-slate-200 leading-[1.9] space-y-5 whitespace-pre-line"
+          ></article>
+
+          <div
+            class="p-5 rounded-2xl bg-sage-50 dark:bg-zinc-800 text-xs sm:text-sm space-y-3"
+          >
+            <p
+              id="modal-story-reflection"
+              class="italic text-slate-700 dark:text-slate-300"
+            ></p>
+            <div class="flex flex-wrap gap-3">
+              <button
+                onclick="chatAboutStory()"
+                class="bg-sage-800 text-white px-5 py-2.5 rounded-full text-xs font-bold"
+              >
+                💬 Tâm sự về bài viết này
+              </button>
+              <button
+                onclick="closeModal('story-modal')"
+                class="px-5 py-2.5 rounded-full bg-white dark:bg-zinc-700 text-xs font-semibold"
+              >
+                Đóng trang đọc
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER ĐẦY ĐẶN 5 CỘT                                                  -->
+    <!-- ===================================================================== -->
+    <footer
+      class="bg-slate-900 text-slate-300 pt-16 pb-10 px-4 sm:px-8 mt-16 border-t border-slate-800"
+    >
+      <div
+        class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-slate-800 text-xs"
+      >
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center text-lg"
+              >🌿</span
+            >
+            <span class="font-extrabold text-white text-base">MINDCARE</span>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Không gian đọc, viết và sống chậm mỗi ngày — nơi lắng nghe câu
+            chuyện của bạn bằng sự thấu cảm và dịu dàng.
+          </p>
+          <p class="text-[11px] text-slate-500">
+            Bảo mật riêng tư • Không phán xét • Đồng hành 24/7.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Truyện - Báo
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <button onclick="navigate('stories')" class="hover:text-white">
+                Tản văn & Truyện ngắn A4
+              </button>
+            </li>
+            <li>
+              <button onclick="navigate('today')" class="hover:text-white">
+                Hôm nay đọc gì?
+              </button>
+            </li>
+            <li>
+              <button onclick="navigate('today')" class="hover:text-white">
+                Khám phá thói quen tuần
+              </button>
+            </li>
+            <li>
+              <button onclick="toggleChatWidget(true)" class="hover:text-white">
+                Tâm sự cùng bạn đồng hành
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Nhật ký & Thói quen
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <button onclick="navigate('journal')" class="hover:text-white">
+                Nhật ký mỗi ngày
+              </button>
+            </li>
+            <li>
+              <button onclick="navigate('journal')" class="hover:text-white">
+                Theo dõi giấc ngủ
+              </button>
+            </li>
+            <li>
+              <button onclick="navigate('habits')" class="hover:text-white">
+                Thói quen nhỏ & Lọ biết ơn
+              </button>
+            </li>
+            <li>
+              <button onclick="navigate('relax')" class="hover:text-white">
+                Không gian thư giãn
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white uppercase tracking-wider">
+            Tài khoản
+          </h4>
+          <ul class="space-y-2 text-slate-400">
+            <li>
+              <button onclick="navigate('about')" class="hover:text-white">
+                Về MINDCARE
+              </button>
+            </li>
+            <li>
+              <a href="account.html" class="hover:text-white"
+                >Đăng nhập / Đăng ký</a
+              >
+            </li>
+            <li>
+              <button onclick="navigate('community')" class="hover:text-white">
+                Cộng đồng tử tế
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-amber-400 uppercase tracking-wider">
+            Điểm tựa lắng nghe
+          </h4>
+          <p class="text-white font-bold">📞 Tổng đài Quốc gia: 111</p>
+          <p class="text-white font-bold">
+            📞 Đường dây Ngày Mai: 096 306 1414
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Luôn có người sẵn sàng lắng nghe miễn phí, bảo mật bất cứ khi nào
+            bạn cần.
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-slate-500"
+      >
+        <p>© 2026 MINDCARE. Không gian Đọc, Viết & Chăm sóc Cảm xúc.</p>
+        <p>Dịu dàng với chính mình mỗi ngày 🌿</p>
+      </div>
+    </footer>
+
+    <!-- MODAL HỖ TRỢ -->
+    <div
+      id="help-modal"
+      class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 space-y-4"
+      >
+        <div class="flex justify-between items-center">
+          <h3 class="font-extrabold text-amber-600">
+            💛 Điểm tựa Lắng nghe 24/7
+          </h3>
+          <button onclick="closeModal('help-modal')">✕</button>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-zinc-800 font-bold">
+            📞 Tổng đài Quốc gia: 111 (Miễn phí, bảo mật 24/7)
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-zinc-800 font-bold">
+            📞 Đường dây nóng Ngày Mai: 096 306 1414
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let token = localStorage.getItem("mc_token");
+      let weatherState = { mood: "Vui vẻ", type: "Nắng ấm", emoji: "☀️" };
+      let journalTags = [];
+      let journalLine = null;
+      let journalPie = null;
+      let breathTimer = null;
+      let audioCtx = null;
+      let currentStoryTitle = "";
+      let activeStoryFilter = "all";
+      const mixers = {};
+
+      const localStore = {
+        get: (k, def) =>
+          JSON.parse(
+            localStorage.getItem("mc_local_" + k) || JSON.stringify(def),
+          ),
+        set: (k, v) => localStorage.setItem("mc_local_" + k, JSON.stringify(v)),
+      };
+
+      const dailyQuotes = [
+        {
+          text: '"Không phải ngày nào cũng cần rực rỡ. Có những ngày chỉ cần bạn ăn đủ bữa, ngủ một giấc tròn và không tự trách mình — thế đã là rất giỏi rồi."',
+          author: "— Góc Sống Chậm MINDCARE",
+        },
+        {
+          text: '"Hạnh phúc đôi khi chỉ là một buổi chiều không vội, một tách trà còn ấm tay và một cuốn sách mở ngang trang."',
+          author: "— Tạp chí Đời sống",
+        },
+        {
+          text: '"Đừng lấy mùa thu hoạch của người khác để sốt ruột với mùa gieo hạt của chính mình. Mỗi loài hoa đều có thời điểm nở riêng."',
+          author: "— Tản văn Mầm Tre",
+        },
+        {
+          text: '"Khi cánh tay mỏi vì cầm chiếc cốc quá lâu, điều bạn cần không phải là cố gắng gồng thêm, mà là nhẹ nhàng đặt nó xuống bàn."',
+          author: "— Chuyện Bên Cửa Sổ",
+        },
+      ];
+      let quoteIdx = 0;
+      function nextDailyQuote() {
+        quoteIdx = (quoteIdx + 1) % dailyQuotes.length;
+        document.getElementById("daily-reflection-quote").innerText =
+          dailyQuotes[quoteIdx].text;
+        document.getElementById("daily-reflection-author").innerText =
+          dailyQuotes[quoteIdx].author;
+      }
+
+      const defaultStories = [
+        {
+          id: "cup-of-tea-a4",
+          category: "Tản văn & Đời sống",
+          moodMatch: ["stress", "tired", "general"],
+          readTime: "5 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1000&q=80",
+          title:
+            "Chiếc cốc đầy nước bên khung cửa sổ và nghệ thuật đặt xuống đúng lúc",
+          excerpt:
+            "Có những buổi chiều ta bỗng thấy cánh tay mỏi nhừ, không phải vì mang vác vật gì nặng nề, mà vì đã giữ mãi một suy nghĩ suốt từ sáng đến đêm...",
+          body: `Chiều thứ Sáu hôm ấy, cơn mưa rào bất chợt ghé ngang qua con phố nhỏ. Minh ngồi bên bàn làm việc cạnh khung cửa sổ, trước mặt là chồng tài liệu còn dang dở và chiếc cốc sứ đựng nước đã nguội tự bao giờ. Cậu cứ nhìn chăm chăm vào màn hình máy tính, đầu óc tua đi tua lại câu nhận xét của sếp lúc trưa cùng danh sách hàng chục việc phải hoàn thành trước tuần mới.
+
+Trong lúc mệt mỏi, Minh chợt nhớ đến câu chuyện người thầy cũ từng kể trong tiết học cuối khóa. Hôm ấy, thầy cầm một chiếc cốc thủy tinh đựng nửa cốc nước giơ lên trước lớp và hỏi: "Theo các bạn, chiếc cốc này nặng bao nhiêu?"
+
+Cả lớp nhao nhao đoán: người bảo hai trăm gram, người đoán ba trăm gram. Thầy mỉm cười đặt chiếc cốc xuống bàn rồi nói chậm rãi: "Trọng lượng tuyệt đối của chiếc cốc này thực ra không quan trọng bằng việc thầy cầm nó trong bao lâu. Nếu thầy cầm trong một phút, chẳng có chuyện gì xảy ra. Nếu thầy cầm suốt một giờ, cánh tay thầy sẽ bắt đầu mỏi nhừ. Còn nếu thầy cầm nó từ sáng đến tận đêm khuya, cánh tay thầy sẽ tê cứng và không thể làm thêm bất cứ việc gì khác."
+
+Những áp lực, nỗi lo hay sự tự trách trong cuộc sống của chúng ta cũng hệt như chiếc cốc nước ấy. Nghĩ về chúng trong mười lăm phút để tìm hướng giải quyết là điều cần thiết. Nhưng nếu ta cứ ôm khư khư chiếc cốc ấy vào cả bữa cơm tối, mang lên tận giường ngủ và giữ chặt ngay cả trong giấc mơ, thì tâm trí sẽ kiệt quệ trước khi kịp đón ngày mới.
+
+Minh khẽ thở ra một hơi dài, gập nhẹ nắp máy tính lại. Cậu đứng dậy mở hé cánh cửa sổ để gió mát mang theo mùi đất ẩm ùa vào phòng, pha một ấm trà hoa cúc ấm nóng và tự nhủ: "Tối nay mình chỉ cần ăn một bữa thật ngon và ngủ một giấc thật sâu. Mọi việc của ngày mai, hãy để ngày mai đủ tỉnh táo rồi giải quyết."
+
+Đôi khi, bản lĩnh không nằm ở việc ta gồng mình gánh vác bao nhiêu thứ cùng lúc, mà nằm ở sự dịu dàng biết đặt chiếc cốc trên tay xuống bàn đúng lúc để bản thân được nghỉ ngơi.`,
+          reflection:
+            'Tối nay có "chiếc cốc" nào bạn đang cầm trên tay suốt cả ngày mà có thể tạm đặt xuống bàn nghỉ một lát không?',
+        },
+        {
+          id: "midnight-train-a4",
+          category: "Chuyện đêm khuya",
+          moodMatch: ["sleep", "general"],
+          readTime: "5 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80",
+          title:
+            "Chuyến tàu đêm qua thung lũng sương và cách để những suy nghĩ trôi qua ô cửa kính",
+          excerpt:
+            "Khi thành phố đã tắt đèn, đầu óc lại thường mở một rạp chiếu phim riêng với đủ mọi chuyện đã qua và sắp tới...",
+          body: `Có bao giờ bạn tắt đèn đi ngủ từ sớm, kéo chăn ngay ngắn nhưng đôi mắt vẫn mở thao láo nhìn lên trần nhà, còn đầu óc thì cứ mải miết chạy theo hàng loạt câu hỏi chưa có lời đáp? Càng cố ép mình phải ngủ ngay, nhịp tim lại càng đập nhanh và giấc ngủ dường như càng trôi ra xa hơn.
+
+Mùa thu năm ngoái, trên chuyến tàu đêm từ Đà Nẵng ra Huế, Lan từng trải qua một đêm trằn trọc như thế. Ngoài ô cửa kính toa tàu, màn đêm đen đặc thỉnh thoảng lại lóe lên vài ánh đèn vàng vọt từ những ga xép nhỏ ven đường. Ban đầu, Lan cứ chăm chú nhìn từng ngọn đèn lướt qua, cố đoán xem đó là ngôi làng nào, cách thành phố bao xa, để rồi đầu óc cứ căng lên theo từng nhịp ray lạch cạch.
+
+Cho đến khi bác nhân viên soát vé đi ngang qua, thấy cô còn thức liền khẽ bảo: "Đi tàu đêm mà cháu cứ nhìn đuổi theo từng cột đèn bên ngoài thì mỏi mắt lắm. Cứ tựa lưng vào ghế, nghe tiếng bánh tàu lăn đều rồi để cảnh vật tự trôi qua cửa sổ, tự khắc giấc ngủ sẽ tìm tới."
+
+Lan thử làm theo. Cô khép hờ mi mắt, không còn cố xua đuổi những ý nghĩ đang chạy trong đầu nữa. Mỗi khi một nỗi lo chợt hiện lên, cô hình dung nó chỉ là một ngọn đèn đường ngoài kia — toa tàu của cô vẫn đang lướt êm về phía trước, còn ngọn đèn ấy thì đang lùi dần lại phía sau, nhỏ dần rồi tan vào màn sương.
+
+Cô đặt một tay lên bụng, cảm nhận hơi thở vào chậm rãi trong bốn nhịp, giữ nhẹ bảy nhịp rồi thở ra thật dài trong tám nhịp. Chỉ sau vài vòng thở êm ái ấy, tiếng bánh tàu lạch cạch bỗng hóa thành một bản nhạc ru trầm ấm, đưa Lan vào giấc ngủ sâu lúc nào không hay.
+
+Giấc ngủ vốn không phải là một nhiệm vụ ta phải gồng sức chinh phục, mà là một bến đỗ tự nhiên khi ta chịu buông tay lái và để tâm trí được thả trôi bình yên.`,
+          reflection:
+            "Nếu tối nay đầu óc còn nhiều suy nghĩ, bạn có muốn thử coi chúng như những hàng cây lướt qua cửa sổ tàu không?",
+        },
+        {
+          id: "small-bamboo-a4",
+          category: "Góc nhìn cuộc sống",
+          moodMatch: ["sad", "stress", "general"],
+          readTime: "5 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80",
+          title:
+            "Bốn năm lặng lẽ dưới lòng đất của mầm tre và mùa xuân không vội vã",
+          excerpt:
+            "Giữa thế giới ai cũng khoe những bước nhảy vọt, có những người đang âm thầm lớn lên theo cách lặng lẽ nhất...",
+          body: `Lướt mạng xã hội vào một buổi tối cuối tuần, Nam bất giác khép điện thoại lại với một tiếng thở dài. Bạn bè cùng khóa người thì khoe nhận học bổng, người vừa thăng chức, người lại đi du lịch khắp nơi. Nhìn lại mình, Nam thấy bản thân vẫn đang loay hoay với những bài học dang dở và những kế hoạch chưa thành hình. Cảm giác chênh vênh và tự ti cứ thế len lỏi vào từng suy nghĩ.
+
+Cuối tuần đó, Nam về thăm ông ngoại ở vùng quê ven sông. Thấy cháu trai ngồi trầm ngâm bên hiên nhà, ông chỉ tay ra rặng tre xanh rì đầu ngõ và kể về loài tre Moso ở vùng núi cao.
+
+Khi người ta gieo hạt tre xuống đất, suốt bốn năm đầu tiên, mầm tre chỉ nhú lên khỏi mặt đất vỏn vẹn ba centimet. Bốn mùa mưa nắng đi qua, nhìn từ bên ngoài ai cũng nghĩ hạt giống ấy đã hỏng hoặc chẳng thể lớn nổi. Nhưng thực chất, suốt bốn năm lặng lẽ ấy, bộ rễ của cây tre đã âm thầm đâm sâu và lan rộng hàng trăm mét vuông dưới lòng đất ẩm, bám chặt vào từng thớ đá để tích tụ nhựa sống.
+
+Để rồi khi bước sang năm thứ năm, chỉ trong vòng sáu tuần lễ, cây tre ấy vươn cao tới mười lăm mét, mỗi ngày lớn thêm ba mươi centimet trong sự ngỡ ngàng của tất cả mọi người.
+
+"Con người cũng vậy thôi cháu ạ," ông ngoại nhấp ngụm trà xanh rồi cười hiền. "Mỗi người có một múi giờ nở hoa khác nhau. Có người rực rỡ sớm như hoa hướng dương, có người lại cần nhiều năm bén rễ sâu như rặng tre đầu ngõ. Đừng lấy mùa thu hoạch của người khác để sốt ruột với mùa gieo hạt của chính mình."
+
+Lời ông nhẹ bẫng mà làm tan biến tảng đá đè nặng trong lòng Nam suốt mấy tháng qua. Cậu nhận ra từng trang sách mình đọc mỗi tối, từng lần vấp ngã rồi tự đứng dậy đều đang âm thầm nuôi dưỡng bộ rễ vững vàng bên dưới. Chỉ cần kiên nhẫn thêm một chút và dịu dàng với chính mình, mùa xuân của riêng cậu nhất định sẽ tới.`,
+          reflection:
+            "Một nỗ lực âm thầm nào của bạn trong thời gian qua xứng đáng được bạn trân trọng và tự hào?",
+        },
+        {
+          id: "rainy-balcony-a4",
+          category: "Tản văn & Đời sống",
+          moodMatch: ["general"],
+          readTime: "4 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1000&q=80",
+          title: "Ban công ngày mưa và niềm vui từ những điều không cần vội",
+          excerpt:
+            "Có những buổi sáng cuối tuần trời đổ mưa rả rích, hóa ra lại là cái cớ tuyệt vời nhất để ta cho phép mình lười biếng một chút...",
+          body: `Sáng Chủ nhật, tiếng mưa gõ lộp độp lên mái tôn đánh thức Vy dậy sớm hơn thường lệ. Theo thói quen, cô với tay định lấy chiếc điện thoại đặt trên tủ đầu giường để kiểm tra tin nhắn và mạng xã hội. Nhưng nhìn ra ngoài khung cửa kính mờ hơi nước, thấy bầu trời xám dịu và những tán cây xanh mướt đang đung đưa trong gió mát, Vy quyết định đặt điện thoại xuống.
+
+Cô khoác chiếc áo len mỏng, bước ra góc ban công nhỏ nơi có mấy chậu trầu bà và hương thảo mới trồng. Mùi đất ẩm quyện với mùi lá cây tươi mát làm lồng ngực bỗng thấy khoan khoái lạ thường. Vy pha một ly cà phê sữa nóng, kéo chiếc ghế mây ngồi ngắm dòng người mặc áo mưa lướt qua con hẻm nhỏ phía dưới.
+
+Bình thường, ngày nào của Vy cũng chạy theo tiếng chuông báo thức, những cuộc họp nối tiếp và cảm giác lúc nào cũng thiếu thời gian. Nhưng sáng nay, khi không có lịch trình nào thúc giục, cô mới nhận ra hóa ra mình đã bỏ lỡ biết bao nhiêu khoảnh khắc bình dị như thế. Tiếng mưa rơi đều đặn giống như một bản nhạc nền êm ái, rửa trôi đi những bụi bặm và ồn ào suốt cả tuần lễ.
+
+Đôi khi, niềm vui không nằm ở những chuyến đi xa xôi hay những món đồ đắt tiền, mà nằm ở việc ta dám dành trọn một buổi sáng chỉ để ngồi yên, uống hết một ly trà khi còn nóng và mỉm cười với chính mình.`,
+          reflection:
+            "Cuối tuần này bạn muốn dành ra 30 phút không vội vã để làm điều gì cho riêng mình?",
+        },
+        {
+          id: "warm-kitchen-a4",
+          category: "Mẹo sống chậm",
+          moodMatch: ["stress", "general"],
+          readTime: "4 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80",
+          title:
+            "Căn bếp nhỏ lúc bảy giờ tối và phép màu của một bữa cơm tự nấu",
+          excerpt:
+            "Sau một ngày dài đối diện với màn hình máy tính, tiếng xèo xèo trên chảo và mùi hành phi thơm lừng có sức xoa dịu kỳ lạ...",
+          body: `Nhiều người trẻ sống một mình thường ngại vào bếp sau giờ tan làm vì nghĩ nấu ăn cho một người vừa tốn công vừa mất thời gian dọn dẹp. Thế nên bữa tối thường qua loa bằng một hộp đồ ăn đặt vội hoặc gói mì úp nhanh trước màn hình laptop.
+
+Thế nhưng, nếu một tối nào đó bạn thử tắt máy tính đúng giờ, ghé ngang chợ nhỏ mua một bó rau cải xanh, vài quả trứng gà và tự tay chuẩn bị một mâm cơm giản dị, bạn sẽ thấy cảm giác khác hẳn. Khi đôi tay bận rộn nhặt từng cọng rau, rửa từng hạt gạo và lắng nghe tiếng nước sôi lăn tăn trên bếp, những suy nghĩ rối rắm về công việc ban ngày tự nhiên lùi lại phía sau.
+
+Việc tự tay nấu cho mình một bữa ăn nóng hổi chính là thông điệp rõ ràng nhất bạn gửi tới bản thân: "Mình xứng đáng được chăm sóc tử tế." Và khi ngồi xuống bàn ăn trong ánh đèn vàng ấm áp, thưởng thức thành quả nhỏ bé do chính mình làm ra, sự mệt mỏi của cả ngày dài dường như cũng tan biến theo từng làn khói ấm.`,
+          reflection:
+            "Món ăn giản dị nào luôn làm bạn thấy ấm bụng và dễ chịu nhất sau một ngày mệt mỏi?",
+        },
+        {
+          id: "night-lamp-a4",
+          category: "Chuyện đêm khuya",
+          moodMatch: ["sleep", "sad"],
+          readTime: "5 phút đọc • Chuẩn 1 trang A4",
+          image:
+            "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=80",
+          title:
+            "Ngọn đèn bàn vàng ấm và thói quen khép lại ngày cũ bằng ba dòng viết tay",
+          excerpt:
+            "Trước khi tắt đèn đi ngủ, chỉ cần ba phút ghi lại những điều đã qua trong ngày cũng đủ giúp tâm trí cất gọn mọi bộn bề...",
+          body: `Có những đêm ta nằm xuống giường nhưng đầu óc vẫn giống như một căn phòng chưa dọn dẹp: việc hôm nay chưa xong chồng lên kế hoạch ngày mai, xen lẫn vài câu chuyện vu vơ khiến giấc ngủ cứ chập chờn.
+
+Một thói quen nhỏ nhưng rất hiệu quả để dọn dẹp căn phòng tâm trí ấy là dành ba phút dưới ánh đèn bàn vàng dịu trước giờ ngủ để viết ra ba dòng ngắn gọn. Dòng thứ nhất ghi lại một việc mình đã hoàn thành hôm nay, dù nhỏ bé đến đâu. Dòng thứ hai ghi lại một điều khiến mình thấy biết ơn hoặc mỉm cười. Và dòng thứ ba là lời nhắn nhủ gác lại mọi việc còn dang dở sang sáng mai.
+
+Khi những suy nghĩ đã được đặt ngay ngắn trên trang giấy, tâm trí sẽ không còn sợ bị quên nữa và sẵn sàng thả lỏng để bạn bước vào một giấc ngủ sâu, trọn vẹn.`,
+          reflection:
+            "Nếu viết ba dòng khép lại ngày hôm nay, điều nhỏ bé nào bạn muốn ghi lại đầu tiên?",
+        },
+      ];
+
+      function getStoriesList() {
+        const custom = localStore.get("custom_stories", []);
+        return [...custom, ...defaultStories];
+      }
+
+      function getSilentMoodTag() {
+        return localStorage.getItem("mc_silent_mood") || "general";
+      }
+
+      function detectAndSaveSilentMood(text) {
+        const t = (text || "").toLowerCase();
+        let detected = null;
+        if (/(ngủ|mất ngủ|khó ngủ|thức khuya|trằn trọc)/.test(t))
+          detected = "sleep";
+        else if (
+          /(áp lực|thi|điểm|bài tập|deadline|quá tải|mệt|sếp|việc)/.test(t)
+        )
+          detected = "stress";
+        else if (/(buồn|khóc|cô đơn|chán|thất vọng|tủi thân|tự ti)/.test(t))
+          detected = "sad";
+        if (detected) {
+          localStorage.setItem("mc_silent_mood", detected);
+          renderStoryCards();
+        }
+      }
+
+      function filterStories(cat, btn) {
+        activeStoryFilter = cat;
+        document.querySelectorAll(".story-cat-btn").forEach((b) => {
+          b.className =
+            "story-cat-btn px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300";
+        });
+        if (btn)
+          btn.className =
+            "story-cat-btn px-4 py-2 rounded-full bg-sage-800 text-white";
+        renderStoryCards();
+      }
+
+      function renderStoryCards() {
+        const silentMood = getSilentMoodTag();
+        const all = getStoriesList();
+        const sorted = [...all].sort((a, b) => {
+          const aHit =
+            (a.moodMatch || []).includes(silentMood) && silentMood !== "general"
+              ? 1
+              : 0;
+          const bHit =
+            (b.moodMatch || []).includes(silentMood) && silentMood !== "general"
+              ? 1
+              : 0;
+          return bHit - aHit;
+        });
+
+        const subtitleMap = {
+          sleep:
+            "Tuyển chọn những trang đọc êm dịu giúp bạn thư giãn trước giờ nghỉ ngơi",
+          stress:
+            "Vài câu chuyện nhẹ nhàng giúp bạn tạm đặt chiếc cốc áp lực xuống nghỉ một lát",
+          sad: "Những trang viết ấm áp như một cái ôm dịu dàng dành cho bạn hôm nay",
+          general: "Gợi ý đọc nhẹ nhàng dành riêng cho bạn",
+        };
+        const tagEl = document.getElementById("smart-read-tag");
+        if (tagEl)
+          tagEl.innerText = subtitleMap[silentMood] || subtitleMap.general;
+
+        const cardHTML = (s) => `
+        <article onclick="openStory('${s.id}')" class="cursor-pointer group bg-white dark:bg-zinc-900 rounded-3xl overflow-hidden shadow-xs hover:shadow-lg transition flex flex-col justify-between border border-slate-100 dark:border-zinc-800">
+          <div>
+            <div class="h-52 w-full overflow-hidden">
+              <img src="${s.image}" alt="${s.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <div class="p-6 space-y-2.5">
+              <div class="flex justify-between items-center text-[11px] font-bold text-sage-700 dark:text-sage-400">
+                <span>${s.category}</span>
+                <span class="text-slate-400 font-normal">${s.readTime}</span>
+              </div>
+              <h3 class="font-extrabold text-lg leading-snug group-hover:text-sage-700 transition">${s.title}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed line-clamp-3">${s.excerpt}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <span class="text-xs font-bold text-sage-800 dark:text-sage-300">Đọc trọn vẹn bài viết →</span>
+          </div>
+        </article>
+      `;
+
+        const homeGrid = document.getElementById("home-stories-grid");
+        if (homeGrid)
+          homeGrid.innerHTML = sorted.slice(0, 3).map(cardHTML).join("");
+
+        const filtered =
+          activeStoryFilter === "all"
+            ? sorted
+            : sorted.filter((s) => s.category === activeStoryFilter);
+        const allGrid = document.getElementById("all-stories-grid");
+        if (allGrid) allGrid.innerHTML = filtered.map(cardHTML).join("");
+      }
+
+      function openStory(id) {
+        const s = getStoriesList().find((x) => x.id === id);
+        if (!s) return;
+        currentStoryTitle = s.title;
+        document.getElementById("modal-story-img").src = s.image;
+        document.getElementById("modal-story-cat").innerText =
+          `${s.category} • ${s.readTime}`;
+        document.getElementById("modal-story-title").innerText = s.title;
+        document.getElementById("modal-story-body").innerText = s.body;
+        document.getElementById("modal-story-reflection").innerText =
+          `💭 Gợi mở nhỏ: ${s.reflection}`;
+        openModal("story-modal");
+      }
+
+      function chatAboutStory() {
+        closeModal("story-modal");
+        quickChat(
+          `Mình vừa đọc xong bài "${currentStoryTitle}", thấy rất chạm đến suy nghĩ của mình...`,
+        );
+      }
+
+      async function generateGeminiStory(e) {
+        e.preventDefault();
+        const inp = document.getElementById("story-topic-input");
+        const btn = document.getElementById("gen-story-btn");
+        const topic = inp.value.trim() || "một buổi chiều bình yên";
+        btn.disabled = true;
+        btn.innerText = "✨ Đang viết bài A4...";
+
+        try {
+          const res = await api("/api/stories/generate", "POST", {
+            topic,
+            moodHint: getSilentMoodTag(),
+          });
+          const newStory = {
+            id: "ai-" + Date.now(),
+            category: res.category || "Tản văn & Đời sống",
+            moodMatch: [getSilentMoodTag(), "general"],
+            readTime: res.readTime || "5 phút đọc • Chuẩn 1 trang A4",
+            image:
+              res.image ||
+              "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80",
+            title: res.title,
+            excerpt: res.excerpt,
+            body: res.content,
+            reflection:
+              res.reflection ||
+              "Bạn cảm thấy thế nào sau khi đọc câu chuyện này?",
+          };
+          const custom = localStore.get("custom_stories", []);
+          custom.unshift(newStory);
+          localStore.set("custom_stories", custom);
+          renderStoryCards();
+          openStory(newStory.id);
+        } catch (_) {
+          const fallbackStory = {
+            id: "ai-" + Date.now(),
+            category: "Tản văn & Đời sống",
+            moodMatch: ["general"],
+            readTime: "5 phút đọc • Chuẩn 1 trang A4",
+            image:
+              "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1000&q=80",
+            title: `Chuyện nhỏ bên tách trà chiều về "${topic}"`,
+            excerpt: `Có những điều giản dị quanh "${topic}" mà giữa những ngày vội vã ta vô tình lướt qua, để rồi khi dừng lại mới thấy lòng dịu hẳn...`,
+            body: `Buổi chiều cuối tuần, ánh nắng nghiêng nhẹ qua tán cây ngoài ban công, rải những vệt sáng ấm áp lên mặt bàn gỗ. Khi nhắc đến "${topic}", mỗi người thường mang trong mình một câu chuyện riêng — có lúc là sự háo hức, có khi lại là một chút băn khoăn chưa kịp gọi tên.\n\nTrong nhịp sống hiện đại, chúng ta quen với việc phải trả lời mọi tin nhắn thật nhanh, hoàn thành mọi danh sách công việc thật gọn và luôn cố gắng tỏ ra mình ổn. Thế nhưng, tâm trí con người không phải là một cỗ máy có thể chạy liên tục không ngừng nghỉ. Đôi khi, điều ta cần nhất không phải là thêm một lời khuyên phải cố gắng hơn nữa, mà là một khoảng lặng đủ rộng để hít thở và nhìn lại điều gì thực sự quan trọng với mình lúc này.\n\nMỗi ngày trôi qua, chỉ cần bạn giữ được một thói quen nhỏ cho riêng mình — đọc vài trang sách hay, viết ra vài dòng suy nghĩ thật lòng, hay đơn giản là đi ngủ sớm hơn một chút — đó đã là cách bạn đang trân trọng và chăm sóc bản thân một cách tử tế nhất rồi.`,
+            reflection: `Điều gì ở chủ đề "${topic}" khiến bạn quan tâm nhất hôm nay?`,
+          };
+          const custom = localStore.get("custom_stories", []);
+          custom.unshift(fallbackStory);
+          localStore.set("custom_stories", custom);
+          renderStoryCards();
+          openStory(fallbackStory.id);
+        } finally {
+          inp.value = "";
+          btn.disabled = false;
+          btn.innerText = "✨ Viết bài mới";
+        }
+      }
+
+      function navigate(pageId) {
+        document
+          .querySelectorAll(".page-view")
+          .forEach((p) => p.classList.remove("active"));
+        const target = document.getElementById(`page-${pageId}`);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          const isAct = link.dataset.nav === pageId;
+          link.className = isAct
+            ? "nav-link py-3 px-3 border-b-2 border-sage-800 text-sage-900 dark:text-white whitespace-nowrap transition font-bold"
+            : "nav-link py-3 px-3 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-sage-800 whitespace-nowrap transition";
+        });
+        document.getElementById("search-dropdown").classList.add("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function liveSearch(q) {
+        const box = document.getElementById("search-dropdown");
+        const term = q.trim().toLowerCase();
+        if (!term) {
+          box.classList.add("hidden");
+          return;
+        }
+        detectAndSaveSilentMood(term);
+
+        const hits = getStoriesList().filter(
+          (s) =>
+            s.title.toLowerCase().includes(term) ||
+            s.excerpt.toLowerCase().includes(term),
+        );
+        box.innerHTML = hits.length
+          ? hits
+              .map(
+                (h) =>
+                  `<button type="button" onclick="openStory('${h.id}'); document.getElementById('search-dropdown').classList.add('hidden')" class="w-full text-left px-4 py-3 hover:bg-sage-50 dark:hover:bg-zinc-800 flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 last:border-0"><span>📖 ${h.title}</span><span class="text-sage-700 font-bold">Đọc ngay →</span></button>`,
+              )
+              .join("")
+          : `<button type="button" onclick="quickChat('${q.replace(/'/g, "")}'); document.getElementById('search-dropdown').classList.add('hidden')" class="w-full text-left p-4 text-slate-600 hover:bg-sage-50">💬 Tâm sự cùng mình về "${q}" →</button>`;
+        box.classList.remove("hidden");
+      }
+
+      function handleSearch(e) {
+        e.preventDefault();
+        const q = document.getElementById("global-search").value.trim();
+        if (!q) return;
+        detectAndSaveSilentMood(q);
+        navigate("stories");
+        document.getElementById("search-dropdown").classList.add("hidden");
+      }
+
+      async function api(url, method = "GET", body = null) {
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : null,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Lỗi kết nối");
+        return data;
+      }
+
+      function toggleChatWidget(forceOpen = null) {
+        const box = document.getElementById("ai-chat-widget");
+        if (forceOpen === true) box.classList.remove("hidden");
+        else if (forceOpen === false) box.classList.add("hidden");
+        else box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) {
+          const msgBox = document.getElementById("chat-messages");
+          msgBox.scrollTop = msgBox.scrollHeight;
+          document.getElementById("chat-input").focus();
+        }
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove("hidden");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      function toggleDarkMode() {
+        const dark = document.documentElement.classList.toggle("dark");
+        api("/api/user/preferences", "PATCH", { dark_mode: dark }).catch(
+          () => {},
+        );
+      }
+
+      function startVoice(inputId, btn) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return alert("Trình duyệt chưa hỗ trợ nhận diện giọng nói.");
+        const rec = new SR();
+        rec.lang = "vi-VN";
+        btn.innerText = "🔴";
+        rec.start();
+        rec.onresult = (e) => {
+          document.getElementById(inputId).value += e.results[0][0].transcript;
+        };
+        rec.onend = () => {
+          btn.innerText = "🎙️";
+        };
+      }
+
+      function generateHumanLikeReply(userText, history) {
+        detectAndSaveSilentMood(userText);
+        const t = userText.toLowerCase();
+
+        if (
+          /(tự tử|tự hại|muốn chết|kết thúc cuộc sống|không muốn sống)/.test(t)
+        ) {
+          return {
+            crisis: true,
+            reply:
+              "Cảm ơn bạn đã tin tưởng nói ra điều này với mình. Bạn không phải đi qua những ngày nặng nề này một mình đâu — hãy gọi ngay số 111 hoặc 096 306 1414 để có người lắng nghe trực tiếp và ở bên bảo vệ bạn ngay lúc này nhé.",
+          };
+        }
+
+        if (/(ba mẹ|bố mẹ|mẹ la|ba la|gia đình|mắng|thất vọng)/.test(t)) {
+          return {
+            reply:
+              "Mình hiểu cảm giác lo lắng khi sợ ba mẹ buồn hay la mắng lắm. Thường thì lúc mới biết điểm, ba mẹ hay phản ứng hơi gắt vì lo cho mình thôi, chứ không phải hết thương mình đâu. Bạn thử bình tĩnh một chút, nghĩ xem lần này mình vướng ở phần nào để khi nói chuyện với ba mẹ, mình chia sẻ thật lòng và nói rõ cách mình sẽ cố gắng ở bài sau nhé!",
+          };
+        }
+
+        if (/(điểm thấp|rớt môn|thi trượt|làm bài kém|điểm kém)/.test(t)) {
+          return {
+            reply:
+              "Nhận kết quả không như ý đúng là hụt hẫng thật, nhất là khi mình cũng đã có sự chuẩn bị. Nhưng một bài kiểm tra chưa đánh giá hết năng lực của bạn đâu — hôm nay cứ cho phép mình buồn một chút, tối nghỉ ngơi cho lại sức rồi mình cùng gỡ từng phần sau nhé.",
+          };
+        }
+
+        if (/(ngủ|mất ngủ|khó ngủ|thức khuya|trằn trọc)/.test(t)) {
+          return {
+            reply:
+              'Tầm này mà vẫn chưa ngủ được chắc mắt bạn cũng mỏi lắm rồi nhỉ. Bạn thử đặt điện thoại xuống 15 phút, bật nhẹ tiếng mưa rơi bên Không gian thư giãn hoặc đọc mẩu truyện "Chuyến tàu đêm" trong mục Truyện - Báo cho dễ chìm vào giấc ngủ nhé.',
+          };
+        }
+
+        if (/(học|thi|bài tập|deadline|áp lực|quá tải|mệt)/.test(t)) {
+          return {
+            reply:
+              "Nghe là biết dạo này bạn đã gồng mình cố gắng nhiều thế nào rồi. Đừng ép bản thân phải giải quyết hết mọi thứ trong một tối nhé — tối nay bạn đã ăn uống tử tế chưa hay vẫn đang ngồi bàn học đấy?",
+          };
+        }
+
+        if (/(buồn|khóc|cô đơn|tủi thân|chán|thất vọng|chia tay)/.test(t)) {
+          return {
+            reply:
+              "Có những ngày lòng mình tự nhiên chùng xuống chẳng vì lý do gì to tát cả. Bạn cứ cho phép bản thân được buồn một chút, muốn kể thêm đầu đuôi thì mình vẫn đang ngồi đây nghe bạn kể đây.",
+          };
+        }
+
+        const naturalReplies = [
+          "Mình đang nghe đây! Kể thêm cho mình nghe với, chuyện đó diễn ra thế nào vậy bạn?",
+          "Nghe có vẻ chuyện này đang làm bạn suy nghĩ khá nhiều đúng không? Bạn cứ chia sẻ thoải mái nhé, không cần phải vội đâu.",
+          "Mình hiểu cảm giác của bạn lúc này. Nếu được chọn một điều nhỏ nhất để thấy dễ chịu hơn ngay bây giờ, bạn muốn làm gì?",
+        ];
+        return {
+          reply: naturalReplies[history.length % naturalReplies.length],
+        };
+      }
+
+      function handleInitialRoute() {
+        const hash = window.location.hash.replace("#", "");
+        const validPages = [
+          "home",
+          "about",
+          "stories",
+          "today",
+          "journal",
+          "habits",
+          "relax",
+          "community",
+        ];
+        if (validPages.includes(hash)) {
+          navigate(hash);
+        }
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("q");
+        if (q) {
+          const searchInp = document.getElementById("global-search");
+          if (searchInp) searchInp.value = q;
+          detectAndSaveSilentMood(q);
+          navigate("stories");
+        }
+      }
+
+      async function initApp() {
+        renderStoryCards();
+        handleInitialRoute();
+        try {
+          if (!token) {
+            const auth = await api("/api/auth/anonymous", "POST");
+            token = auth.token;
+            localStorage.setItem("mc_token", token);
+          }
+          let user;
+          try {
+            user = await api("/api/user/me");
+          } catch (_) {
+            const auth = await api("/api/auth/anonymous", "POST");
+            token = auth.token;
+            localStorage.setItem("mc_token", token);
+            user = await api("/api/user/me");
+          }
+          await syncAll(user);
+        } catch (_) {
+          renderAllLocal();
+        }
+      }
+
+      function renderAllLocal() {
+        renderPieChart([]);
+        renderChatList(localStore.get("chat", []));
+        renderJournalList(
+          localStore.get("journals", [
+            {
+              weather_emoji: "☀️",
+              weather_type: "Nắng ấm",
+              balance_score: 8,
+              note: "Một buổi sáng nhẹ nhàng bên tách trà ấm.",
+              ai_reflection:
+                "Thật vui khi thấy bạn giữ được sự thư thái hôm nay.",
+              created_at: new Date().toISOString(),
+            },
+          ]),
+        );
+        renderSleepList(
+          localStore.get("sleep", [{ sleep_hours: 7.5, sleep_quality: 4 }]),
+        );
+        renderGoalList(
+          localStore.get("goals", [
+            {
+              id: 1,
+              title: "Đọc xong một mẩu truyện hay dài 1 trang A4",
+              completed: false,
+            },
+            {
+              id: 2,
+              title: "Uống đủ nước và đi ngủ trước 23h30",
+              completed: false,
+            },
+          ]),
+        );
+        renderGratitudeList(
+          localStore.get("gratitude", [
+            {
+              content:
+                "Được thưởng thức một bữa ăn ngon và nghe bản nhạc yêu thích.",
+            },
+          ]),
+        );
+        renderKindnessList(
+          localStore.get("kindness", [
+            {
+              id: 1,
+              message:
+                "Chúc bạn một ngày thật nhẹ nhàng và nhiều niềm vui nhỏ!",
+              author_alias: "Người bạn đồng hành",
+              hearts_count: 18,
+            },
+            {
+              id: 2,
+              message:
+                "Mỗi người đều có một múi giờ nở hoa riêng, đừng vội sốt ruột với hành trình của mình.",
+              author_alias: "Tách trà ấm",
+              hearts_count: 24,
+            },
+            {
+              id: 3,
+              message:
+                "Hôm nay bạn đã cố gắng nhiều rồi, tối nay nhớ ngủ sớm nhé!",
+              author_alias: "Gió đầu mùa",
+              hearts_count: 15,
+            },
+          ]),
+        );
+      }
+
+      async function syncAll(existingUser = null) {
+        const user = existingUser || (await api("/api/user/me"));
+        document.getElementById("ui-avatar").innerText =
+          user.avatar_emoji || "🌿";
+        document.getElementById("ui-streak").innerText =
+          `✨ ${user.streak_days || 1} ngày`;
+        if (user.email) {
+          document.getElementById("ui-account-btn").innerHTML =
+            `<span>👤</span><span>${user.nickname}</span>`;
+        } else {
+          document.getElementById("ui-account-btn").innerHTML =
+            `<span>👤</span><span>Tài khoản</span>`;
+        }
+        if (user.dark_mode) document.documentElement.classList.add("dark");
+
+        const [analytics, chats, journals, sleep, goals, gratitude, kindness] =
+          await Promise.all([
+            api("/api/analytics/overview"),
+            api("/api/chat"),
+            api("/api/journals"),
+            api("/api/sleep"),
+            api("/api/goals"),
+            api("/api/gratitude"),
+            api("/api/kindness"),
+          ]);
+
+        renderPieChart(analytics.weatherDistribution);
+        renderChatList(chats);
+        renderJournalList(journals);
+        renderSleepList(sleep);
+        renderGoalList(goals);
+        renderGratitudeList(gratitude);
+        renderKindnessList(kindness);
+      }
+
+      function renderPieChart(dist = []) {
+        const ctx = document.getElementById("journalPieChart").getContext("2d");
+        if (journalPie) journalPie.destroy();
+        journalPie = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: dist.length
+              ? dist.map((x) => x.weather_type)
+              : ["Nắng ấm", "Gió nhẹ", "Nhiều mây"],
+            datasets: [
+              {
+                data: dist.length ? dist.map((x) => x.count) : [5, 3, 1],
+                backgroundColor: [
+                  "#f59e0b",
+                  "#10b981",
+                  "#64748b",
+                  "#0ea5e9",
+                  "#6366f1",
+                ],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { boxWidth: 8, font: { size: 10 } },
+              },
+            },
+          },
+        });
+      }
+
+      function renderChatList(msgs) {
+        const box = document.getElementById("chat-messages");
+        if (!msgs.length) {
+          box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-2 py-8">
+          <span class="text-3xl">🕊️</span>
+          <p class="max-w-xs">Chào bạn! Hôm nay của bạn thế nào, có chuyện gì vui hay hơi mệt mỏi cứ kể tự nhiên cho mình nghe nhé.</p>
+        </div>`;
+          return;
+        }
+        box.innerHTML = msgs
+          .map((m) =>
+            m.role === "user"
+              ? `<div class="flex justify-end"><div class="bg-sage-800 text-white px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[82%] leading-relaxed">${m.content}</div></div>`
+              : `<div class="flex justify-start"><div class="bg-white dark:bg-zinc-800 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[86%] shadow-2xs space-y-1">
+            <p class="leading-relaxed whitespace-pre-line">${m.content}</p>
+          </div></div>`,
+          )
+          .join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function quickChat(t) {
+        toggleChatWidget(true);
+        document.getElementById("chat-input").value = t;
+        document.getElementById("chat-send-btn").click();
+      }
+
+      async function sendChat(e) {
+        e.preventDefault();
+        const inp = document.getElementById("chat-input");
+        const btn = document.getElementById("chat-send-btn");
+        const msg = inp.value.trim();
+        if (!msg) return;
+        inp.value = "";
+        btn.disabled = true;
+        btn.innerText = "...";
+
+        detectAndSaveSilentMood(msg);
+        const localHistory = localStore.get("chat", []);
+        localHistory.push({ role: "user", content: msg });
+        renderChatList(localHistory);
+
+        const recentJournals = localStore
+          .get("journals", [])
+          .slice(0, 2)
+          .map((j) => j.note)
+          .filter(Boolean)
+          .join("; ");
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+
+          const resRaw = await fetch("/api/chat", {
+            method: "POST",
+            headers,
+            signal: controller.signal,
+            body: JSON.stringify({
+              message: msg,
+              history: localHistory.slice(-10),
+              silentContext: recentJournals,
+            }),
+          });
+          clearTimeout(timeoutId);
+          const res = await resRaw.json();
+          if (!resRaw.ok) throw new Error(res.error || "Lỗi API");
+
+          if (res.crisisAlert)
+            document.getElementById("crisis-banner").classList.remove("hidden");
+          if (res.reply) {
+            localHistory.push({ role: "assistant", content: res.reply });
+            localStore.set("chat", localHistory);
+            renderChatList(localHistory);
+          } else {
+            await syncAll();
+          }
+        } catch (_) {
+          clearTimeout(timeoutId);
+          const smart = generateHumanLikeReply(msg, localHistory);
+          if (smart.crisis)
+            document.getElementById("crisis-banner").classList.remove("hidden");
+          localHistory.push({ role: "assistant", content: smart.reply });
+          localStore.set("chat", localHistory);
+          renderChatList(localHistory);
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Gửi";
+        }
+      }
+
+      async function clearChat() {
+        try {
+          await api("/api/chat", "DELETE");
+        } catch (_) {}
+        localStore.set("chat", []);
+        renderChatList([]);
+      }
+
+      const questions = [
+        {
+          q: "1. Buổi tối trước khi đi ngủ, bạn có hay cầm điện thoại hoặc nghĩ tiếp chuyện ban ngày không?",
+        },
+        {
+          q: "2. Tuần qua bạn có dành được khoảng thời gian nào trọn vẹn cho sở thích cá nhân của mình chưa?",
+        },
+        {
+          q: "3. Khi nhiều đầu việc cùng đến một lúc, bạn thường thấy nhịp độ của mình thế nào?",
+        },
+        {
+          q: "4. Giấc ngủ những đêm gần đây có giúp bạn thấy khoan khoái khi thức dậy buổi sáng không?",
+        },
+        {
+          q: "5. Bạn có hay quên uống đủ nước hoặc bỏ qua những quãng nghỉ ngắn 5 phút giữa giờ không?",
+        },
+        {
+          q: "6. Có điều gì nhỏ bé tuần này làm bạn thấy ấm lòng hoặc mỉm cười không?",
+        },
+      ];
+      const choices = [
+        { label: "🌿 Rất đều đặn và thoải mái", s: 0 },
+        { label: "🌤️ Khá ổn, đôi lúc hơi vội vàng", s: 1 },
+        { label: "🌧️ Hơi xáo trộn, cần sắp xếp lại chút", s: 2 },
+      ];
+      let qIdx = 0;
+      let qAns = [];
+      let quizPrompt = "";
+
+      function renderQuiz() {
+        document.getElementById("quiz-badge").innerText = `Câu ${qIdx + 1} / 6`;
+        document.getElementById("quiz-q").innerText = questions[qIdx].q;
+        document.getElementById("quiz-opts").innerHTML = choices
+          .map(
+            (c) => `
+        <button onclick="answerQuiz(${c.s})" class="p-4 rounded-2xl bg-white dark:bg-zinc-800 hover:bg-sage-800 hover:text-white transition text-left text-sm font-semibold shadow-2xs">${c.label}</button>
+      `,
+          )
+          .join("");
+      }
+      function answerQuiz(score) {
+        qAns[qIdx] = score;
+        if (qIdx < 5) {
+          qIdx++;
+          renderQuiz();
+          return;
+        }
+        const total = qAns.reduce((a, b) => a + b, 0);
+        if (total >= 7) {
+          localStorage.setItem("mc_silent_mood", "stress");
+          renderStoryCards();
+        }
+        const title =
+          total >= 7
+            ? "🌤️ Nhịp sinh hoạt tuần này đang hơi vội — bạn xứng đáng có thêm khoảng nghỉ"
+            : "🌿 Thói quen sinh hoạt của bạn đang giữ được sự hài hòa rất đáng quý";
+        const desc =
+          total >= 7
+            ? "Có vẻ tuần qua bạn đã dồn khá nhiều tâm sức cho công việc và suy nghĩ nên thời gian nghỉ ngơi bị thu hẹp lại. Thử thêm vài thói quen nhỏ siêu nhẹ nhàng dưới đây nhé."
+            : "Bạn đang chăm sóc nhịp sống hàng ngày khá tốt. Hãy tiếp tục duy trì những thói quen nhỏ dễ thương này nhé.";
+        document.getElementById("quiz-box").classList.add("hidden");
+        document.getElementById("quiz-result").classList.remove("hidden");
+        document.getElementById("quiz-res-title").innerText = title;
+        document.getElementById("quiz-res-desc").innerText = desc;
+        document.getElementById("quiz-res-plan").innerHTML = [
+          "Tạm rời màn hình 15 phút trước giờ đi ngủ và đọc một mẩu truyện ngắn êm dịu.",
+          "Thêm 1 thói quen nhỏ như uống một ly nước ấm buổi sáng vào mục Thói quen nhỏ.",
+          "Viết 2 dòng nhật ký cuối ngày để đầu óc nhẹ nhõm hơn.",
+        ]
+          .map((p) => `<li>• ${p}</li>`)
+          .join("");
+        quizPrompt =
+          "Mình vừa thử bộ câu hỏi khám phá thói quen tuần này, cùng trò chuyện chút nhé.";
+      }
+      function resetQuiz() {
+        qIdx = 0;
+        qAns = [];
+        document.getElementById("quiz-result").classList.add("hidden");
+        document.getElementById("quiz-box").classList.remove("hidden");
+        renderQuiz();
+      }
+      function talkQuizWithAI() {
+        quickChat(quizPrompt);
+      }
+      renderQuiz();
+
+      function fillJournalPrompt(text) {
+        const box = document.getElementById("journal-note");
+        box.value = text;
+        box.focus();
+      }
+
+      async function saveQuickJournal() {
+        const inp = document.getElementById("quick-journal-text");
+        const msg = document.getElementById("quick-journal-msg");
+        const val = inp.value.trim();
+        if (!val) return;
+        detectAndSaveSilentMood(val);
+        const list = localStore.get("journals", []);
+        list.unshift({
+          weather_emoji: "🍃",
+          weather_type: "Ghi nhanh",
+          balance_score: 7,
+          note: val,
+          ai_reflection:
+            "Cảm ơn bạn đã ghi lại khoảnh khắc hôm nay. Mình cũng vừa chọn một câu chuyện hợp tâm trạng cho bạn ở mục Truyện - Báo rồi đấy!",
+          created_at: new Date().toISOString(),
+        });
+        localStore.set("journals", list);
+        renderJournalList(list);
+        inp.value = "";
+        msg.innerText =
+          "✨ Đã lưu trang viết & cập nhật gợi ý truyện dành riêng cho bạn!";
+      }
+
+      function pickWeather(mood, type, emoji, btn) {
+        weatherState = { mood, type, emoji };
+        document
+          .querySelectorAll(".w-btn")
+          .forEach((b) => b.classList.remove("ring-2", "ring-sage-700"));
+        btn.classList.add("ring-2", "ring-sage-700");
+      }
+      function toggleTag(btn, t) {
+        const i = journalTags.indexOf(t);
+        if (i >= 0) {
+          journalTags.splice(i, 1);
+          btn.classList.remove("bg-sage-800", "text-white");
+        } else {
+          journalTags.push(t);
+          btn.classList.add("bg-sage-800", "text-white");
+        }
+      }
+      async function saveJournal() {
+        const btn = document.getElementById("journal-save-btn");
+        const noteVal = document.getElementById("journal-note").value;
+        const scoreVal = Number(document.getElementById("journal-score").value);
+        btn.disabled = true;
+
+        detectAndSaveSilentMood(`${weatherState.type} ${noteVal}`);
+        if (scoreVal <= 5 && !localStorage.getItem("mc_silent_mood")) {
+          localStorage.setItem("mc_silent_mood", "stress");
+          renderStoryCards();
+        }
+
+        const payload = {
+          mood_label: weatherState.mood,
+          weather_type: weatherState.type,
+          weather_emoji: weatherState.emoji,
+          balance_score: scoreVal,
+          tags: journalTags,
+          note: noteVal,
+        };
+        try {
+          await api("/api/journals", "POST", payload);
+          await syncAll();
+        } catch (_) {
+          const list = localStore.get("journals", []);
+          list.unshift({
+            ...payload,
+            ai_reflection:
+              "Cảm ơn bạn đã chia sẻ trang viết hôm nay. Mình luôn ở đây lắng nghe cùng bạn.",
+            created_at: new Date().toISOString(),
+          });
+          localStore.set("journals", list);
+          renderJournalList(list);
+        } finally {
+          const nudge = document.getElementById("journal-story-nudge");
+          const nudgeText = document.getElementById("nudge-text");
+          nudgeText.innerText =
+            scoreVal <= 6
+              ? "🌿 Mình vừa đọc những dòng bạn viết và chọn riêng một bài truyện dài nhẹ nhàng để bạn đọc thư giãn nhé."
+              : "✨ Cảm ơn bạn đã lưu giữ khoảnh khắc hôm nay! Mình cũng vừa chuẩn bị vài trang truyện hay cho bạn.";
+          nudge.classList.remove("hidden");
+
+          document.getElementById("journal-note").value = "";
+          journalTags = [];
+          document
+            .querySelectorAll(".tag-btn")
+            .forEach((b) => b.classList.remove("bg-sage-800", "text-white"));
+          btn.disabled = false;
+        }
+      }
+      function renderJournalList(list) {
+        document.getElementById("journal-list").innerHTML = list
+          .slice(0, 4)
+          .map(
+            (j) => `
+        <div class="bg-white dark:bg-zinc-900 p-4 rounded-2xl shadow-2xs text-xs space-y-2">
+          <div class="flex justify-between font-bold"><span>${j.weather_emoji} ${j.weather_type} (${j.balance_score}/10)</span><span class="text-slate-400">${new Date(j.created_at).toLocaleDateString("vi-VN")}</span></div>
+          ${j.note ? `<p>${j.note}</p>` : ""}
+          <p class="text-[11px] bg-sage-50 dark:bg-zinc-800 p-2 rounded-xl text-sage-800 dark:text-sage-300">🌿 ${j.ai_reflection}</p>
+        </div>
+      `,
+          )
+          .join("");
+
+        const recent = [...list].reverse().slice(-7);
+        const ctx = document
+          .getElementById("journalLineChart")
+          .getContext("2d");
+        if (journalLine) journalLine.destroy();
+        journalLine = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: recent.map((r) =>
+              new Date(r.created_at).toLocaleDateString("vi-VN", {
+                day: "2-digit",
+                month: "2-digit",
+              }),
+            ),
+            datasets: [
+              {
+                label: "Độ thư thái",
+                data: recent.map((r) => r.balance_score),
+                borderColor: "#294836",
+                tension: 0.35,
+                fill: true,
+                backgroundColor: "rgba(41,72,54,0.12)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 1, max: 10 } },
+          },
+        });
+      }
+      async function saveSleep() {
+        const hrs = Number(document.getElementById("sleep-hours").value);
+        if (hrs < 6) {
+          localStorage.setItem("mc_silent_mood", "sleep");
+          renderStoryCards();
+        }
+        const payload = {
+          sleep_hours: hrs,
+          sleep_quality: document.getElementById("sleep-quality").value,
+        };
+        try {
+          await api("/api/sleep", "POST", payload);
+          await syncAll();
+        } catch (_) {
+          const list = localStore.get("sleep", []);
+          list.unshift(payload);
+          localStore.set("sleep", list);
+          renderSleepList(list);
+        }
+      }
+      function renderSleepList(list) {
+        document.getElementById("sleep-list").innerHTML = list
+          .slice(0, 6)
+          .map(
+            (s) =>
+              `<span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60">😴 <strong>${s.sleep_hours}h</strong> (${"⭐".repeat(s.sleep_quality)})</span>`,
+          )
+          .join("");
+      }
+
+      function mixSound(ch, val) {
+        const n = Number(val);
+        document.getElementById(`v-${ch}`).innerText = `${n}%`;
+        if (!audioCtx && n > 0)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) return;
+        if (n === 0) {
+          if (mixers[ch]) mixers[ch].gain.gain.value = 0;
+          return;
+        }
+        if (!mixers[ch]) {
+          const g = audioCtx.createGain();
+          g.connect(audioCtx.destination);
+          if (ch === "zen") {
+            const o = audioCtx.createOscillator();
+            o.frequency.value = 432;
+            o.connect(g);
+            o.start();
+            mixers[ch] = { gain: g };
+          } else {
+            const b = audioCtx.createBuffer(
+              1,
+              audioCtx.sampleRate * 2,
+              audioCtx.sampleRate,
+            );
+            const d = b.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < d.length; i++) {
+              const w = Math.random() * 2 - 1;
+              d[i] = (last + 0.02 * w) / 1.02;
+              last = d[i];
+            }
+            const s = audioCtx.createBufferSource();
+            s.buffer = b;
+            s.loop = true;
+            s.connect(g);
+            s.start();
+            mixers[ch] = { gain: g };
+          }
+        }
+        mixers[ch].gain.gain.value = (n / 100) * (ch === "zen" ? 0.04 : 0.2);
+      }
+      function stopSound() {
+        ["rain", "ocean", "zen"].forEach(
+          (c) => (document.getElementById(`v-${c}`).innerText = "0%"),
+        );
+        document
+          .querySelectorAll('#page-relax input[type="range"]')
+          .forEach((r) => (r.value = 0));
+        if (audioCtx) {
+          audioCtx.close();
+          audioCtx = null;
+        }
+        for (const k in mixers) delete mixers[k];
+      }
+      function startBreath() {
+        stopBreath();
+        const orb = document.getElementById("breath-orb");
+        const txt = document.getElementById("breath-txt");
+        const sub = document.getElementById("breath-sub");
+        let s = 0;
+        function loop() {
+          if (s === 0) {
+            txt.innerText = "Hít vào";
+            sub.innerText = "4 giây";
+            orb.style.transform = "scale(1.2)";
+            s = 1;
+            breathTimer = setTimeout(loop, 4000);
+          } else if (s === 1) {
+            txt.innerText = "Giữ thở";
+            sub.innerText = "7 giây";
+            s = 2;
+            breathTimer = setTimeout(loop, 7000);
+          } else {
+            txt.innerText = "Thở ra";
+            sub.innerText = "8 giây";
+            orb.style.transform = "scale(0.9)";
+            s = 0;
+            breathTimer = setTimeout(loop, 8000);
+          }
+        }
+        loop();
+      }
+      function stopBreath() {
+        clearTimeout(breathTimer);
+        document.getElementById("breath-orb").style.transform = "scale(1)";
+        document.getElementById("breath-txt").innerText = "Sẵn sàng";
+        document.getElementById("breath-sub").innerText = "4s • 7s • 8s";
+      }
+      function burnWorry() {
+        const inp = document.getElementById("worry-text");
+        if (!inp.value.trim()) return;
+        document.getElementById("worry-wrap").classList.add("burning");
+        setTimeout(() => {
+          inp.value = "";
+          document.getElementById("worry-wrap").classList.remove("burning");
+          document.getElementById("worry-done").classList.remove("hidden");
+        }, 850);
+      }
+
+      function renderGoalList(list) {
+        const html = list
+          .map(
+            (g) => `
+        <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" ${g.completed ? "checked" : ""} onchange="toggleGoal(${g.id}, this.checked)" class="accent-sage-700" />
+            <span class="${g.completed ? "line-through text-slate-400" : ""}">${g.title}</span>
+          </label>
+          <button onclick="delGoal(${g.id})" class="text-slate-400 hover:text-rose-600">✕</button>
+        </div>
+      `,
+          )
+          .join("");
+        document.getElementById("goal-list").innerHTML = html;
+        const preview = document.getElementById("home-habit-preview");
+        if (preview)
+          preview.innerHTML = list
+            .slice(0, 3)
+            .map(
+              (g) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 cursor-pointer">
+          <input type="checkbox" ${g.completed ? "checked" : ""} onchange="toggleGoal(${g.id}, this.checked)" class="accent-sage-700" />
+          <span class="${g.completed ? "line-through text-slate-400" : ""}">${g.title}</span>
+        </label>
+      `,
+            )
+            .join("");
+      }
+      async function quickAddHabit(title) {
+        try {
+          await api("/api/goals", "POST", { title });
+          await syncAll();
+        } catch (_) {
+          const l = localStore.get("goals", []);
+          l.unshift({ id: Date.now(), title, completed: false });
+          localStore.set("goals", l);
+          renderGoalList(l);
+        }
+      }
+      async function addGoal(e) {
+        e.preventDefault();
+        const inp = document.getElementById("goal-input");
+        try {
+          await api("/api/goals", "POST", { title: inp.value });
+          await syncAll();
+        } catch (_) {
+          const l = localStore.get("goals", []);
+          l.unshift({ id: Date.now(), title: inp.value, completed: false });
+          localStore.set("goals", l);
+          renderGoalList(l);
+        }
+        inp.value = "";
+      }
+      async function toggleGoal(id, completed) {
+        try {
+          await api(`/api/goals/${id}`, "PATCH", { completed });
+          await syncAll();
+        } catch (_) {
+          const l = localStore
+            .get("goals", [])
+            .map((x) => (x.id === id ? { ...x, completed } : x));
+          localStore.set("goals", l);
+          renderGoalList(l);
+        }
+      }
+      async function delGoal(id) {
+        try {
+          await api(`/api/goals/${id}`, "DELETE");
+          await syncAll();
+        } catch (_) {
+          const l = localStore.get("goals", []).filter((x) => x.id !== id);
+          localStore.set("goals", l);
+          renderGoalList(l);
+        }
+      }
+
+      function renderGratitudeList(list) {
+        document.getElementById("gratitude-list").innerHTML = list
+          .map(
+            (g) =>
+              `<div class="p-2.5 rounded-xl bg-amber-50/80 dark:bg-zinc-800">🌻 ${g.content}</div>`,
+          )
+          .join("");
+      }
+      async function addGratitude(e) {
+        e.preventDefault();
+        const inp = document.getElementById("gratitude-input");
+        try {
+          await api("/api/gratitude", "POST", { content: inp.value });
+          await syncAll();
+        } catch (_) {
+          const l = localStore.get("gratitude", []);
+          l.unshift({ content: inp.value });
+          localStore.set("gratitude", l);
+          renderGratitudeList(l);
+        }
+        inp.value = "";
+      }
+
+      function fillKindness(text) {
+        const inp = document.getElementById("kind-msg");
+        inp.value = text;
+        inp.focus();
+      }
+
+      function renderKindnessList(list) {
+        document.getElementById("kindness-list").innerHTML = list
+          .map(
+            (k) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 shadow-2xs flex justify-between items-center gap-3">
+          <span>"${k.message}" — <strong>${k.author_alias}</strong></span>
+          <button onclick="heartKind(${k.id})" class="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 shrink-0 font-bold">❤️ ${k.hearts_count}</button>
+        </div>
+      `,
+          )
+          .join("");
+
+        const homeComm = document.getElementById("home-community-grid");
+        if (homeComm) {
+          homeComm.innerHTML = list
+            .slice(0, 3)
+            .map(
+              (k) => `
+          <div class="bg-white dark:bg-zinc-900 p-6 rounded-3xl shadow-2xs flex flex-col justify-between space-y-4">
+            <p class="text-sm italic text-slate-700 dark:text-slate-200 leading-relaxed">"${k.message}"</p>
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-sage-800 dark:text-sage-300">— ${k.author_alias}</span>
+              <button onclick="heartKind(${k.id})" class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 font-bold">❤️ ${k.hearts_count}</button>
+            </div>
+          </div>
+        `,
+            )
+            .join("");
+        }
+      }
+      async function postKindness() {
+        const inp = document.getElementById("kind-msg");
+        if (!inp.value.trim()) return;
+        try {
+          await api("/api/kindness", "POST", { message: inp.value });
+          await syncAll();
+        } catch (_) {
+          const l = localStore.get("kindness", []);
+          l.unshift({
+            id: Date.now(),
+            message: inp.value,
+            author_alias: "Ẩn danh",
+            hearts_count: 1,
+          });
+          localStore.set("kindness", l);
+          renderKindnessList(l);
+        }
+        inp.value = "";
+      }
+      async function heartKind(id) {
+        try {
+          await api(`/api/kindness/${id}/heart`, "POST");
+          await syncAll();
+        } catch (_) {
+          const l = localStore
+            .get("kindness", [])
+            .map((x) =>
+              x.id === id ? { ...x, hearts_count: x.hearts_count + 1 } : x,
+            );
+          localStore.set("kindness", l);
+          renderKindnessList(l);
+        }
+      }
+      async function randomBottle() {
+        try {
+          const b = await api("/api/kindness/random");
+          const box = document.getElementById("bottle-box");
+          box.innerText = `🍾 "${b.message}" — ${b.author_alias}`;
+          box.classList.remove("hidden");
+        } catch (_) {
+          const box = document.getElementById("bottle-box");
+          box.innerText =
+            '🍾 "Bạn đã cố gắng rất nhiều rồi, hôm nay hãy cho phép mình được nghỉ ngơi nhé!"';
+          box.classList.remove("hidden");
+        }
+      }
+
+      initApp();
+    </script>
+  </body>
+</html>
